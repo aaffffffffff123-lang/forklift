@@ -14,8 +14,9 @@ function defectHit(k){
 }
 
 function loadRatio(){ return truck.carry ? clamp((truck.carry.w || 0)/RATED_KG, 0, 1.3) : 0; }
+/* 처짐 최대 1.0° — 후경 최대가 5°뿐이라 이보다 크면 실각 기준을 못 맞춘다 */
 function forkDroop(){
-  return 0.060 * loadRatio() * (0.45 + 0.55 * clamp(truck.lift/CFG.liftMax, 0, 1));
+  return 0.0175 * loadRatio() * (0.45 + 0.55 * clamp(truck.lift/CFG.liftMax, 0, 1));
 }
 /* 레버로 준 각도에서 처짐을 빼고 흔들림을 더한 것이 실제 지겟발 각도 */
 function forkAngle(){ return truck.tilt - forkDroop() + G.sway; }
@@ -100,7 +101,7 @@ function drive(dt){
   const bx = truck.x, bz = truck.z;
   confine(pz);
   if((bx !== truck.x || bz !== truck.z) && Math.abs(truck.v) > 0.9 && G.bumpCool <= 0){
-    toast('벽 접촉'); impact('concrete', 1.0); G.damage += 1; G.bumpCool = 1.5;
+    toast('벽 접촉'); impact('concrete', 1.0); G.damage += 1; G.bumpCool = 1.5; recEvent('hit', '벽 접촉');
   }
   if(G.bumpCool > 0) G.bumpCool -= dt;
 
@@ -112,7 +113,7 @@ function drive(dt){
       if(!o.hit){
         o.hit = true; G.drillMiss++;
         impact(o.cone ? 'plastic' : 'steel', 0.9);
-        toast(o.cone ? '콘 접촉' : '벽 접촉');
+        toast(o.cone ? '콘 접촉' : '벽 접촉'); recEvent('hit', o.cone ? '콘 접촉' : '벽 접촉');
       }
       if(o.cone && o.mesh){ o.mesh.position.x += dx/d*0.4; o.mesh.position.z += dz/d*0.4; o.mesh.rotation.z = 0.9; }
       else{
@@ -147,7 +148,7 @@ function drive(dt){
       if(worst > 0){
         truck.z += side * worst;
         if(Math.abs(truck.v) > 0.7 && G.bumpCool <= 0){
-          toast('랙 접촉'); impact('steel', 1.0); G.damage += 1; G.bumpCool = 1.5;
+          toast('랙 접촉'); impact('steel', 1.0); G.damage += 1; G.bumpCool = 1.5; recEvent('hit', '랙 접촉');
         }
         truck.v *= 0.22;
       }
@@ -163,7 +164,7 @@ function drive(dt){
         const push = (0.95 - d);
         truck.x += dx/d * push; truck.z += dz/d * push;
         if(Math.abs(truck.v) > 0.8 && G.bumpCool <= 0){
-          toast('기둥 접촉'); impact('concrete', 1.1); G.damage += 1; G.bumpCool = 1.5;
+          toast('기둥 접촉'); impact('concrete', 1.1); G.damage += 1; G.bumpCool = 1.5; recEvent('hit', '기둥 접촉');
         }
         truck.v *= 0.25;
       }

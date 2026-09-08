@@ -64,6 +64,7 @@ function clearPractice(){
   if(practiceGroup){ scene.remove(practiceGroup); practiceGroup = null; }
   obstacles.length = 0;
   PR.course = null;
+  if(typeof clearMarks === 'function') clearMarks();
 }
 
 /* 차로 도색 — 중심선 양쪽에 흰 선 */
@@ -101,23 +102,148 @@ function distToPolyline(x, z, pts){
   }
   return best;
 }
+/* 바퀴 네 점. +nrm 이 차체 왼쪽이다 (운전석 시점에서 확인한 값) */
+const WHEEL_PTS = [[1.55, 0.48], [1.55, -0.48], [-0.35, 0.50], [-0.35, -0.50]];
+const WHEEL_NAMES = ['앞 좌측', '앞 우측', '뒤 좌측', '뒤 우측'];
 function wheelPoints(){
   const fx = dirX(truck.h), fz = dirZ(truck.h), nx = nrmX(truck.h), nz = nrmZ(truck.h);
-  return [[1.55, 0.48], [1.55, -0.48], [-0.35, 0.50], [-0.35, -0.50]].map(b=> ({ x: truck.x + fx*b[0] + nx*b[1], z: truck.z + fz*b[0] + nz*b[1] }));
+  return WHEEL_PTS.map(b=> ({ x: truck.x + fx*b[0] + nx*b[1], z: truck.z + fz*b[0] + nz*b[1] }));
 }
+/* 어느 바퀴가 얼마나 넘었는지까지 본다. 가장 많이 넘은 바퀴가 접촉 바퀴다 */
 function lineCheck(dt){
   const c = PR.course;
   if(!c) return;
   PR.touchCool = Math.max(0, PR.touchCool - dt);
-  let out = false;
-  for(const w of wheelPoints()){ if(distToPolyline(w.x, w.z, c.pts) > c.w/2 - 0.06){ out = true; break; } }
+  let out = false, worst = 0, wi = -1, wp = null;
+  const lim = c.w/2 - 0.06;
+  wheelPoints().forEach((w, i)=>{
+    const over = distToPolyline(w.x, w.z, c.pts) - lim;
+    if(over > 0){ out = true; if(over > worst){ worst = over; wi = i; wp = w; } }
+  });
   if(out && !PR.wheelOut && PR.touchCool <= 0){
     PR.touches++; PR.touchCool = 1.2;
     thud(0.18); blip(240, 0.15, 'square', 0.03);
-    toast('검지선 접촉 · ' + PR.touches + '회');
-    if(c.exam) examFault('LINE', '검지선 접촉');
+    const cm = Math.round(worst*100 + 6);        // 선 안쪽 여유 6cm 를 더해 선 기준 이탈량으로
+    const msg = WHEEL_NAMES[wi] + ' 바퀴 · ' + cm + 'cm 이탈';
+    toast('검지선 접촉 ' + PR.touches + '회 · ' + msg);
+    addContactMark(wp.x, wp.z, PR.touches);
+    recEvent('line', '검지선 접촉 · ' + msg, { wheel:wi, cm:cm, mx:wp.x, mz:wp.z, n:PR.touches });
+    if(c.exam) examFault('LINE', '검지선 접촉 · ' + WHEEL_NAMES[wi]);
+    else courseTask();
   }
   PR.wheelOut = out;
+}
+
+/* ── 접촉 마커 — 닿은 바퀴 자리에 번호를 남긴다. 코스가 끝날 때까지 유지 ── */
+let markGroup = null;
+const _markTex = {};
+function markTexture(n){
+  if(_markTex[n]) return _markTex[n];
+  const cv = document.createElement('canvas'); cv.width = 96; cv.height = 96;
+  const g = cv.getContext('2d');
+  g.fillStyle = '#E03B36'; g.beginPath(); g.arc(48, 48, 44, 0, Math.PI*2); g.fill();
+  g.lineWidth = 6; g.strokeStyle = '#FFFFFF'; g.stroke();
+  g.fillStyle = '#FFFFFF'; g.font = 'bold 50px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(String(n), 48, 51);
+  const t = new THREE.CanvasTexture(cv);
+  t.encoding = THREE.sRGBEncoding;     // 안 주면 톤매핑에 색이 바랜다
+  _markTex[n] = t;
+  return t;
+}
+function clearMarks(){
+  if(markGroup){ scene.remove(markGroup); markGroup = null; }
+}
+function addContactMark(x, z, n){
+  if(!markGroup){ markGroup = new THREE.Group(); scene.add(markGroup); }
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.30, 24),
+    new THREE.MeshBasicMaterial({ color:0xE03B36, transparent:true, opacity:0.9, side:THREE.DoubleSide, depthWrite:false }));
+  ring.rotation.x = -Math.PI/2; ring.position.set(x, 0.012, z); ring.renderOrder = 5;
+  markGroup.add(ring);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:markTexture(n), transparent:true, depthTest:false }));
+  sp.scale.set(0.55, 0.55, 1); sp.position.set(x, 0.75, z); sp.renderOrder = 8;
+  markGroup.add(sp);
+}
+
+/* ── 결과 화면의 코스 상면도 — 차로, 주행 궤적, 접촉 지점 ── */
+function courseMapHtml(){
+  return '<canvas id="crsMap" width="820" height="520"></canvas>';
+}
+function drawCourseMap(){
+  const cv = document.getElementById('crsMap');
+  const c = PR.course;
+  if(!cv || !c) return;
+  const g = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  g.fillStyle = '#E6EDF3'; g.fillRect(0, 0, W, H);
+  // 범위 — 코스 점 + 궤적
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  const take = (x, z)=>{ if(x < x0) x0 = x; if(x > x1) x1 = x; if(z < z0) z0 = z; if(z > z1) z1 = z; };
+  for(const p of c.pts) take(p.x, p.z);
+  if(c.finish) take(c.finish.x, c.finish.z);
+  for(let i=0;i<REC.frames.length;i+=5) take(REC.frames[i][0], REC.frames[i][1]);
+  const pad = c.w + 1.5;
+  x0 -= pad; x1 += pad; z0 -= pad; z1 += pad;
+  const S = Math.min((W - 24)/(x1 - x0), (H - 24)/(z1 - z0));
+  const ox = (W - (x1 - x0)*S)/2, oz = (H - (z1 - z0)*S)/2;
+  /* 화면 위가 +z(북쪽). x 는 그대로 오른쪽. 3D 쿼터뷰에서 보는 방향과 맞춘다 */
+  const X = x => ox + (x - x0)*S, Z = z => H - (oz + (z - z0)*S);
+  // 차로 띠
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = '#F7FAFC'; g.lineWidth = c.w*S;
+  g.beginPath(); c.pts.forEach((p, i)=> i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z))); g.stroke();
+  g.strokeStyle = '#C3CDD6'; g.lineWidth = 2;
+  g.beginPath(); c.pts.forEach((p, i)=> i ? g.lineTo(X(p.x), Z(p.z)) : g.moveTo(X(p.x), Z(p.z))); g.stroke();
+  // 검지선 — 띠 가장자리
+  g.strokeStyle = '#9AA6B2'; g.lineWidth = 1.5; g.setLineDash([6, 5]);
+  for(let i=0;i<c.pts.length-1;i++){
+    const a = c.pts[i], b = c.pts[i+1];
+    const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1;
+    const nx = -dz/L*c.w/2, nz = dx/L*c.w/2;
+    for(const sg of [-1, 1]){ g.beginPath(); g.moveTo(X(a.x + nx*sg), Z(a.z + nz*sg)); g.lineTo(X(b.x + nx*sg), Z(b.z + nz*sg)); g.stroke(); }
+  }
+  g.setLineDash([]);
+  // 출발·도착
+  const s0 = c.pts[0];
+  g.fillStyle = '#F2B705'; g.beginPath(); g.arc(X(s0.x), Z(s0.z), 7, 0, Math.PI*2); g.fill();
+  g.fillStyle = '#5A6875'; g.font = 'bold 15px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText('출발', X(s0.x) + 11, Z(s0.z));
+  if(c.finish){ g.fillStyle = '#F2B705'; g.beginPath(); g.arc(X(c.finish.x), Z(c.finish.z), 7, 0, Math.PI*2); g.fill(); g.fillStyle = '#5A6875'; g.fillText('도착', X(c.finish.x) + 11, Z(c.finish.z)); }
+  // 궤적 — 속도로 색을 준다 (느림 초록 → 빠름 파랑)
+  const fr = REC.frames;
+  if(fr.length > 1){
+    g.lineWidth = 3;
+    for(let i=1;i<fr.length;i++){
+      const a = fr[i-1], b = fr[i];
+      const sp = clamp(Math.abs(b[8])/(CFG.maxFwd*(c.fast ? 3 : 1)), 0, 1);
+      g.strokeStyle = 'rgba(' + Math.round(23 + (26-23)*sp) + ',' + Math.round(166 + (115-166)*sp) + ',' + Math.round(115 + (232-115)*sp) + ',0.9)';
+      g.beginPath(); g.moveTo(X(a[0]), Z(a[1])); g.lineTo(X(b[0]), Z(b[1])); g.stroke();
+    }
+  }
+  // 접촉 지점
+  const ev = REC.events.filter(e=> e.k === 'line');
+  const dots = [];
+  ev.forEach(e=>{
+    const px = X(e.mx != null ? e.mx : e.x), pz = Z(e.mz != null ? e.mz : e.z);
+    dots.push({ x:px, y:pz, t:e.t });
+    g.fillStyle = '#E03B36'; g.beginPath(); g.arc(px, pz, 12, 0, Math.PI*2); g.fill();
+    g.lineWidth = 3; g.strokeStyle = '#FFFFFF'; g.stroke();
+    g.fillStyle = '#FFFFFF'; g.font = 'bold 14px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(e.n || ''), px, pz + 1);
+  });
+  // 다른 사고(파손·접촉)도 점으로
+  REC.events.filter(e=> e.k !== 'line' && e.k !== 'pick' && e.k !== 'put' && e.k !== 'fault').forEach(e=>{
+    const px = X(e.x), pz = Z(e.z);
+    dots.push({ x:px, y:pz, t:e.t });
+    g.fillStyle = '#B02722'; g.beginPath(); g.arc(px, pz, 9, 0, Math.PI*2); g.fill();
+    g.lineWidth = 2.5; g.strokeStyle = '#FFFFFF'; g.stroke();
+  });
+  cv.onclick = e=>{
+    const r = cv.getBoundingClientRect();
+    const mx = (e.clientX - r.left) * W/r.width, my = (e.clientY - r.top) * H/r.height;
+    let best = null, bd = 26;
+    for(const d of dots){ const dd = Math.hypot(d.x - mx, d.y - my); if(dd < bd){ bd = dd; best = d; } }
+    if(best) replayStart(Math.max(0, best.t - 3));
+  };
 }
 
 /* ── 종목 시작·진행 ── */
@@ -130,10 +256,12 @@ function courseStart(key){
   applyTime(2);
   resetWorld();
   clearPractice();
+  clearMarks();
   paintCourse(c);
+  recStart({ mode:G.mode, name:'연습장', course:c.n, save:'course:' + key });
   PR.course = c; PR.touches = 0; PR.touchCool = 0; PR.wheelOut = false; PR.laps = 0; PR.t = 0; PR.lastT = 0; PR.lapPhase = 0; PR.parkT = 0;
   truck.x = c.start.x; truck.z = c.start.z; truck.h = c.start.h;
-  truck.v = 0; truck.lift = 0.15; truck.reach = 0; truck.tilt = CFG.keepTilt + 0.02;
+  truck.v = 0; truck.lift = 0.15; truck.reach = 0; truck.tilt = CFG.tiltBack;
   G.wheel = 0; G.throttle = 0; truck.carry = null;
   camera.userData.tx = truck.x; camera.userData.tz = truck.z;
   G.speedMul = c.fast || c.train ? 3.0 : 1;
@@ -160,7 +288,7 @@ function courseTick(dt){
   if(!c) return;
   PR.t += dt;
   lineCheck(dt);
-  if(c.reverse && truck.v > 0.4 && PR.touchCool <= 0){ PR.touchCool = 1.5; PR.touches++; toast('전진 금지 · 후진으로만'); }
+  if(c.reverse && truck.v > 0.4 && PR.touchCool <= 0){ PR.touchCool = 1.5; PR.touches++; toast('전진 금지 · 후진으로만'); recEvent('fault', '전진 금지 코스에서 전진'); }
   if(c.exam){ examTick(dt); return; }
   if(c.loop){
     // 출발선 통과로 바퀴 세기 — 접촉 있으면 0으로
@@ -204,14 +332,17 @@ function courseFinish(){
   if(isBest){ PR.best[G.course] = total; practiceSave(); }
   blip(880, 0.16, 'sine', 0.06); setTimeout(()=> blip(1320, 0.22, 'sine', 0.05), 150);
   if(c.train && hasNet()) certPost({ kind:'train', name:G.playerName || '이름 없음', total:total, date:todayStr() });
+  recStop(); recSave();
   showSheet('<h1>' + c.n + ' 완주</h1>' +
     '<div class="result">' +
     '<div><div class="k">기록</div><div class="v">' + fmtTime(total) + '</div></div>' +
     '<div><div class="k">주행</div><div class="v">' + fmtTime(PR.t) + '</div></div>' +
     '<div><div class="k">접촉</div><div class="v">' + PR.touches + '</div></div>' +
     '</div><div class="sub">접촉 1회당 3초' + (isBest ? ' · 최고 기록' : ' · 최고 ' + fmtTime(best)) + '</div>' +
+    reviewBlock({ map: courseMapHtml() }) +
     '<div class="row"><button class="btn primary" data-act="courseAgain">다시</button>' +
     '<button class="btn" data-act="practiceMenu">연습장</button><button class="btn" id="btnBack">메뉴</button></div>');
+  drawCourseMap();
 }
 
 /* ── 자격시험 ── */
@@ -245,8 +376,12 @@ function examFail(reason){
   if(EXAM.failed) return;
   EXAM.failed = reason;
   G.running = false; G.mode = 'done';
+  recEvent('damage', '실격 · ' + reason);
+  recStop(); recSave();
   showSheet('<h1>실격</h1><div class="sub">' + esc(reason) + '</div>' +
+    reviewBlock({ map: courseMapHtml() }) +
     '<div class="row"><button class="btn primary" data-act="courseAgain">다시</button><button class="btn" data-act="practiceMenu">연습장</button></div>');
+  drawCourseMap();
 }
 function examPlaced(off){
   if(G.mode !== 'exam' || EXAM.stage !== 1) return;
@@ -265,7 +400,7 @@ function examTick(dt){
   const c = COURSES.exam;
   // 주행 구간 포크 높이
   if(EXAM.stage !== 0 && Math.abs(truck.v) > 0.4 && truck.lift > 0.50 && !G.gauge && !G.place && PR.touchCool <= 0){
-    PR.touchCool = 2; examFault('H1', '주행 중 포크 50cm 초과');
+    PR.touchCool = 2; examFault('H1', '주행 중 포크 50cm 초과'); recEvent('fault', '주행 중 포크 50cm 초과');
   }
   if(EXAM.stage === 0 && truck.carry === EXAM.pallet){
     EXAM.stage = 1;
@@ -289,9 +424,12 @@ function examFinish(){
   if(pass && hasNet()) certPost({ kind:'exam', name:G.playerName || '이름 없음', score:EXAM.score, time:Math.round(EXAM.t), date:todayStr() });
   practiceSave();
   blip(880, 0.16, 'sine', 0.06); setTimeout(()=> blip(1320, 0.22, 'sine', 0.05), 150);
+  recStop(); recSave();
   showSheet('<h1>' + (pass ? '합격' : '불합격') + '</h1><div class="sub">' + EXAM.score + '점 · 합격 기준 60점 · ' + fmtTime(EXAM.t) + '</div>' +
     '<table class="calc"><tbody>' + rows + '<tr class="sum"><td>최종</td><td class="num">' + EXAM.score + '</td></tr></tbody></table>' +
+    reviewBlock({ map: courseMapHtml() }) +
     '<div class="row"><button class="btn primary" data-act="courseAgain">다시</button><button class="btn" data-act="practiceMenu">연습장</button><button class="btn" id="btnBack">메뉴</button></div>');
+  drawCourseMap();
 }
 
 /* ── 평행주차 세팅 — 파렛트 두 개 사이 ── */
@@ -376,8 +514,10 @@ function drillStart(kind){
   G.time = 0; G.damage = 0; G.fault = 0; G.defects = {}; G.defectSeen = {}; G.chargeStep = false; G.mission = null;
   applyTime(2);
   resetWorld();
+  clearMarks();
   slotGhost.visible = false;
   setView('fork');
+  recStart({ mode:'drill', name:'꽂기 연습' });
   drillLoadLevel();
   G.running = true;
   applyLayout();
@@ -389,6 +529,7 @@ function drillPass(){
   setTimeout(()=> blip(1320, 0.22, 'sine', 0.05), 150);
   showSheet('<h1>' + PICK_LEVELS[G.drillLv].n + ' 통과</h1>' +
     '<div class="sub">헛손질 ' + G.drillMiss + '회</div>' +
+    (G.drillMiss ? reviewBlock() : '') +
     (last
       ? '<div class="sub">꽂기 연습을 모두 마쳤습니다.</div>' +
         '<div class="row"><button class="btn primary" data-act="eduCourse">교육 과정</button>' +

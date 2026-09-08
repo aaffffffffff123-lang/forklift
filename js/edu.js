@@ -214,6 +214,7 @@ function eduResume(){
   const sv = eduLoad();
   hideSheet(); enterMode();
   G.mode = 'edu';
+  recStart({ mode:'edu', name:'교육 과정' });
   resetWorld({ ext:0, unwrap:0, cargos:['water','veg','oil'] }, mulberry(31));
   applyTime(2);
   G.step = sv ? (sv.step || 0) : 0;
@@ -232,6 +233,7 @@ function eduDrive(){
   hideSheet();
   G.inspMiss = INSP.miss; G.inspHit = INSP.hit;
   G.step = 0; G.running = true;
+  recStart({ mode:'edu', name:'교육 과정' });
   eduSave();
   startStep();
 }
@@ -251,7 +253,8 @@ function eduFinish(){
     '<tr><td>운행 중 지적</td><td class="num">' + G.fault + '</td></tr>' +
     '<tr class="sum"><td>소요 시간</td><td class="num">' + fmtTime(G.time) + '</td></tr>' +
     '</tbody></table>' +
-    '<div class="sub">수료 기준 · 못 찾은 결함 0건, 파손 1건 이하, 지적 4건 이하</div>';
+    '<div class="sub">수료 기준 · 못 찾은 결함 0건, 파손 1건 이하, 지적 4건 이하</div>' +
+    reviewBlock();
   const foot = pass
     ? '<div class="namebox"><input id="certName" type="text" maxlength="12" placeholder="이름" value="' + esc(G.playerName) + '"></div>' +
       '<div class="row"><button class="btn primary" data-act="cert">수료자 명단에 등록</button>' +

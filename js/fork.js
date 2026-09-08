@@ -190,6 +190,7 @@ function splitStack(p){
 }
 
 function breakPallet(p, msg){
+  recEvent('damage', msg);
   if(G.mode === 'drill'){
     if(truck.carry === p) truck.carry = null;
     p.carried = false; p.inserted = false;
@@ -221,6 +222,7 @@ function fault(msg, code){
   if(!soft){ G.fault += 1; statAdd('fault', 1); }
   if(G.mode === 'drill') G.drillMiss++;
   thud(0.22); toast(msg);
+  recEvent('fault', msg);
   if(G.mode === 'exam' && typeof examFault === 'function') examFault(code, msg);
 }
 
@@ -493,6 +495,7 @@ function carriedLogic(dt){
       spillTop(p, 4 + Math.floor(Math.random()*3), bx*sgn, bz*sgn, 0.8 + Math.min(1.5, a*0.3));
       G.damage += 1; statAdd('damage', 1); impact('plastic', 0.6);
       toast('상자가 쏟아졌습니다 · ' + (p.wrap === 'none' ? '미랩핑' : '랩핑 불량'));
+      recEvent('damage', '상자가 쏟아짐 · ' + (p.wrap === 'none' ? '미랩핑' : '랩핑 불량'));
     }
   }
   G.prevV = truck.v;

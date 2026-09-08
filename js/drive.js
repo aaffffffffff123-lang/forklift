@@ -27,6 +27,7 @@ function startDrive(){
   camera.userData.tx = truck.x; camera.userData.tz = truck.z;
   G.running = true;
   applyLayout();
+  recStart({ mode:'drive', name:'드라이브' });
   showTask('드라이브', tn + ' · ' + DV.weather.n, '점수도 지적도 없습니다. 셔터는 열려 있고 바깥에 순환 도로가 있습니다.<br>누적 ' + fmtDist(DV.dist));
 }
 function setRain(on){
@@ -64,7 +65,7 @@ function tickDrive(dt){
 }
 function driveMu(){ return (G.mode === 'drive' && DV.weather && truck.z > WALL_Z) ? DV.weather.mu : 1; }
 
-/* ── 고스트 ── */
+/* ── 고스트 — 재생만 한다. 기록은 record.js 의 REC 가 모든 모드에서 남긴다 ── */
 const GH = { rec:[], t:0, best:null, mesh:null, play:false };
 function ghostKey(){ return 'forklift_ghost_v1:' + (G.mode === 'daily' ? 'daily:' + todayStr() : 'rush') + ':' + (G.playerName || 'guest'); }
 function ghostStart(){
@@ -86,7 +87,6 @@ function ghostStart(){
 function ghostTick(dt){
   if(G.mode !== 'rush' && G.mode !== 'daily'){ if(GH.mesh) GH.mesh.visible = false; return; }
   GH.t += dt;
-  if(Math.floor(GH.t*10) !== Math.floor((GH.t - dt)*10)) GH.rec.push([+truck.x.toFixed(2), +truck.z.toFixed(2), +truck.h.toFixed(3), +truck.lift.toFixed(2), +truck.reach.toFixed(2)]);
   if(GH.play && GH.best){
     const fr = GH.best.frames, i = Math.min(fr.length - 1, Math.floor(GH.t*10));
     const f = fr[i];
@@ -96,6 +96,7 @@ function ghostTick(dt){
 }
 function ghostFinish(total){
   if(!GH.best || total < GH.best.total){
+    GH.rec = REC.frames.map(f=> [f[0], f[1], f[2], f[3], f[4]]);
     try{ window.localStorage.setItem(ghostKey(), JSON.stringify({ total:total, frames:GH.rec })); }catch(e){}
     return true;
   }
@@ -128,6 +129,7 @@ function dailyStart(){
   const rng = mulberry(dailySeed());
   resetWorld({ ext:0, unwrap:0, cargos:['water','oil','veg','frozen','bottle'] }, rng);
   G.dailyCourse = dailyCourse(rng);
+  recStart({ mode:'daily', name:'일일 과제', course:todayStr() });
   ghostStart();
   G.running = true;
   rushStep();

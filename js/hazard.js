@@ -7,6 +7,7 @@ function hitPerson(){
   truck.v = 0; G.throttle = 0; setPedal(false);
   G.damage += 5;
   toast('인명사고 · 보행자를 쳤습니다');
+  recEvent('person', '인명사고 · 보행자를 쳤습니다');
   if(typeof driverOops === 'function') driverOops();
   if(G.mode === 'edu' || G.mode === 'work' || G.mode === 'rush' || G.mode === 'exam' || G.mode === 'daily'){
     G.running = false;
@@ -16,6 +17,7 @@ function hitPerson(){
         '<ul><li>사람이 있는 통로에서는 <b>경적</b>을 울리고 서행합니다</li>' +
         '<li>교차로와 랙 끝단은 사각지대입니다. 정지 후 좌우를 확인하고 진입합니다</li>' +
         '<li>화물이 시야를 가리면 후진으로 이동합니다</li></ul>' +
+        reviewBlock() +
         '<div class="row"><button class="btn primary" id="btnBack">메뉴</button></div>');
     }, 900);
   }
@@ -30,6 +32,7 @@ function tipOver(){
   impact('concrete', 1.3);
   setTimeout(()=> impact('steel', 0.9), 200);
   toast('전도 · 마스트를 올린 채 주행했습니다');
+  recEvent('tip', '전도');
 }
 
 function hazards(dt){
@@ -65,7 +68,7 @@ function hazards(dt){
       if(soft) G.highTravel = 0;
       else if(truck.carry && truck.lift > CFG.liftTip) tipOver();
       else if(truck.carry){ breakPallet(truck.carry, '높이 든 채 이동 · 적재물 낙하'); G.highTravel = 0; }
-      else{ G.fault += 1; G.highTravel = 0; thud(0.35); toast('빈 포크를 올린 채 이동'); }
+      else{ G.fault += 1; G.highTravel = 0; thud(0.35); toast('빈 포크를 올린 채 이동'); recEvent('fault', '빈 포크를 올린 채 이동'); }
     }else if(G.highTravel > warnD){
       put('포크를 내리고 이동하세요', (G.highTravel - warnD)/(failD - warnD));
     }
@@ -75,7 +78,7 @@ function hazards(dt){
   if(truck.lift < CFG.scrapeLift && moving && !working){
     G.scrapeT += dt;
     SND.scrape = clamp(sp/1.4, 0, 1);
-    if(G.scrapeT > 3.0){ if(!soft) G.fault += 1; G.scrapeT = 0; toast('지겟발이 바닥에 끌립니다'); }
+    if(G.scrapeT > 3.0){ if(!soft) G.fault += 1; G.scrapeT = 0; toast('지겟발이 바닥에 끌립니다'); recEvent('fault', '지겟발을 바닥에 끌며 이동'); }
     else if(G.scrapeT > 0.5) put('지겟발을 지면에서 띄우고 이동하세요', (G.scrapeT - 0.5)/2.5);
   }else{ G.scrapeT = Math.max(0, G.scrapeT - dt*1.5); SND.scrape = 0; }
 
@@ -172,7 +175,7 @@ function updatePeds(dt){
       G.npcHitCool = 3.0;
       p.side += dx > 0 ? -1.8 : 1.8;
       if(roam){ impact('plastic', 0.6); toast('보행자가 놀라 물러났습니다'); }
-      else if(G.mode === 'drill'){ G.drillMiss++; impact('person', 0.8); toast('보행자 접촉'); drillTask(); }
+      else if(G.mode === 'drill'){ G.drillMiss++; impact('person', 0.8); toast('보행자 접촉'); recEvent('person', '보행자 접촉'); drillTask(); }
       else hitPerson();
     }
   }

@@ -84,6 +84,7 @@ function workBegin(){
   if(WK.plan.indexOf(newest) < 0 && P.n > 1) WK.plan[P.n - 1] = P.full && newest === 'load' ? 'loadfull' : newest;
   G.running = true;
   applyLayout();
+  recStart({ mode:'work', name:'근무', course: WK.day + '일차' });
   toast(WK.day + '일차 · ' + P.n + '건', true);
   startWorkMission();
 }
@@ -317,6 +318,7 @@ function workScore(){
 }
 function finish(){
   G.running = false; G.mode = 'done';
+  recStop();
   slotGhost.visible = false;
   const r = workScore();
   const st = G.st || {};
@@ -362,7 +364,8 @@ function dayReportSheet(day, r, st, all){
     '<tr class="sum"><td>오늘</td><td class="num">' + r.score + '</td></tr></tbody></table>' +
     '<div class="sub" style="margin-top:10px">습관 · 오늘 / 누적</div>' +
     '<table class="calc habits"><tbody>' + habits + '</tbody></table>' +
-    '<div class="row"><button class="btn primary" data-act="workBegin">' + WK.day + '일차 시작</button>' +
+    reviewBlock() +
+    '<div class="row"><button class="btn primary" data-act="workNext">' + WK.day + '일차 시작</button>' +
     '<button class="btn" id="btnBack">메뉴</button></div>';
 }
 function sendScore(payload){ if(hasNet()) certPost(Object.assign({ kind:'log' }, payload)); }

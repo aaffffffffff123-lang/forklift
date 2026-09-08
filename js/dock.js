@@ -220,7 +220,7 @@ function dockCollide(dt){
     const bx = truck.x + fx*b[0] + nx*b[1], bz = truck.z + fz*b[0] + nz*b[1];
     if(bx > L.x0 && (bz < L.doorZ0 || bz > L.doorZ1) && bz > L.z0 - 0.6 && bz < L.z1 + 0.6){
       truck.x -= (bx - L.x0); truck.v *= 0.2;
-      if(Math.abs(truck.v) > 0.5 && DOCK.hitCool <= 0){ DOCK.hitCool = 1.5; impact('concrete', 0.9); G.damage += 1; toast('엘베 문틀 접촉'); }
+      if(Math.abs(truck.v) > 0.5 && DOCK.hitCool <= 0){ DOCK.hitCool = 1.5; impact('concrete', 0.9); G.damage += 1; toast('엘베 문틀 접촉'); recEvent('hit', '엘베 문틀 접촉'); }
     }
   }
   // 윙바디 — 적재함 옆면·캐빈은 벽이다
@@ -237,7 +237,7 @@ function dockCollide(dt){
   if(hit && Math.abs(truck.v) > 0.4 && DOCK.hitCool <= 0){
     DOCK.hitCool = 1.6; impact('steel', 1.1);
     if(G.mode !== 'drive' && G.mode !== 'roam' && G.mode !== 'train'){ G.damage += 3; statAdd('damage', 3); }
-    toast('적재함 접촉 · 차량 파손');
+    toast('적재함 접촉 · 차량 파손'); recEvent('hit', '적재함 접촉 · 차량 파손');
   }
   // 윙 높이 — 마스트가 윙 밑으로 들어갈 때
   const tipX = truck.x + fx*(CFG.mastBase + truck.reach + CFG.forkTip);
@@ -247,7 +247,7 @@ function dockCollide(dt){
     if(mastTop > W.wingH - 0.05 && DOCK.hitCool <= 0){
       DOCK.hitCool = 2.0; impact('steel', 1.0);
       if(G.mode !== 'drive' && G.mode !== 'roam') { G.damage += 3; statAdd('damage', 3); }
-      toast('윙 천장 접촉 · 포크를 내리세요');
+      toast('윙 천장 접촉 · 포크를 내리세요'); recEvent('hit', '윙 천장 접촉');
       truck.lift = Math.max(0, truck.lift - 0.15);
     }
   }
@@ -255,10 +255,12 @@ function dockCollide(dt){
 
 function liftAccident(){
   if(G.mode === 'done') return;
+  recEvent('hit', '화물엘베 진입 사고');
   G.running = false; G.mode = 'done';
   setPedal(false); releaseLevers(); truck.v = 0;
   impact('steel', 1.2); buzz(400);
   showSheet('<h1>사고</h1><div class="sub">지게차가 화물엘베 안으로 들어갔습니다. 파렛트만 밀어 넣어야 합니다.</div>' +
+    reviewBlock() +
     '<div class="row"><button class="btn primary" id="btnBack">메뉴</button></div>');
 }
 

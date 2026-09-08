@@ -8,6 +8,7 @@ function rushStart(){
   G.defects = {}; G.defectSeen = {}; G.st = {};
   applyTime(2);
   resetWorld({ ext:0, unwrap:0, cargos:['water','oil','veg'] }, mulberry(77));
+  recStart({ mode:'rush', name:'속도전', course:'고정 코스' });
   ghostStart();
   G.running = true;
   rushStep();
@@ -29,6 +30,7 @@ function rushStep(){
 function rushTotal(){ return Math.round(G.time) + G.damage*RUSH_PENALTY + G.fault*RUSH_FAULT; }
 function rushFinish(){
   G.running = false;
+  recStop();
   G.rushDaily = G.mode === 'daily';
   G.rushBest = ghostFinish(rushTotal());
   G.mode = 'done';
@@ -49,6 +51,7 @@ function rushSheet(){
     '<tr><td>지적 ' + G.fault + '건</td><td class="num">+' + (G.fault*RUSH_FAULT) + '초</td></tr>' +
     '<tr class="sum"><td>최종 기록</td><td class="num">' + rushTotal() + '초</td></tr>' +
     '</tbody></table>' +
+    reviewBlock() +
     '<div class="namebox"><input id="rushName" type="text" maxlength="12" placeholder="이름" value="' + esc(G.playerName) + '"></div>' +
     '<div class="row"><button class="btn primary" data-act="rushSave">기록 등록</button>' +
     '<button class="btn" id="' + (G.rushDaily ? 'btnDaily' : 'btnRush') + '">다시</button></div>';

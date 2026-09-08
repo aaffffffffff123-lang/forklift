@@ -190,6 +190,7 @@ function bindControls(){
   const cv = document.getElementById('scene');
   cv.addEventListener('wheel', e=>{
     e.preventDefault();
+    if(G.mode === 'replay'){ replayZoom(1 + Math.sign(e.deltaY)*0.10); return; }
     G.zoom = clamp(G.zoom * (1 + Math.sign(e.deltaY)*0.10), 0.70, 3.8);
   }, {passive:false});
 
@@ -204,6 +205,7 @@ function bindControls(){
     e.preventDefault();
     const dx = e.clientX - pLX, dy = e.clientY - pLY;
     pLX = e.clientX; pLY = e.clientY;
+    if(G.mode === 'replay'){ replayDrag(dx, dy); return; }
     const k = 0.021 * camera.userData.z;
     G.pan.x -= (dx*0.913 + dy*0.408) * k;
     G.pan.z -= (dx*-0.408 + dy*0.913) * k;

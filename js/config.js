@@ -5,9 +5,15 @@
    ============================================================ */
 const CFG = {
   wheelBase: 1.72, mastBase: 0.55, reachMax: 1.40, forkTip: 1.20, forkGap: 0.28,
-  liftMax: 3.60, liftSpeed: 0.95, reachSpeed: 0.70, tiltSpeed: 0.10,
-  tiltBack: 0.175, tiltFwd: 0.087,
-  tolTilt: 0.055, putTilt: 0.105, keepTilt: 0.087,
+  liftMax: 3.60, liftSpeed: 0.95, reachSpeed: 0.70, tiltSpeed: 0.06,
+  /* 마스트 경사각 — 건설기계 안전기준에 관한 규칙 제20조. 리치형은 전경 3°, 후경 5°.
+     (카운터밸런스는 전경 5~6°, 후경 10~12°. 이 값을 쓰면 리치트럭이 아니다.)
+     주행 자세는 "가장 안쪽으로 기울인 상태"라서 후경 5°가 곧 끝까지 당긴 것이다. */
+  tiltBack: 0.0873, tiltFwd: 0.0524,
+  /* 후경 준수는 실제 지겟발 각도(처짐·흔들림 반영)로 본다. 3.5° 이상이면 준수.
+     처짐 최대가 1°라 무거운 짐을 높이 들어도 끝까지 당기면 4°는 나온다. */
+  keepTilt: 0.061,
+  tolTilt: 0.035, putTilt: 0.052,
   accel: 2.30, brake: 3.60, coast: 2.40, maxFwd: 2.20, maxRev: 1.70,
   steerMax: Math.PI/2, wheelMax: Math.PI*7,
   wheelRate0: 5.0, wheelRate1: 16.0, wheelRamp: 0.7,

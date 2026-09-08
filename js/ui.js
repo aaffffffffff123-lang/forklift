@@ -134,6 +134,7 @@ function resetWorld(params, rng){
 
 function backToMenu(){
   CH.open = false;
+  if(G.mode === 'replay'){ document.body.classList.remove('replay'); RP.pal = null; G.view = RP.prevView; }
   if(G.mode === 'roam') saveRoam();
   G.running = false;
   G.mode = 'menu';
@@ -180,6 +181,7 @@ function startRoam(){
   const tn = applyTime(Math.floor(Math.random()*TIMES.length));
   G.running = true;
   applyLayout();
+  recStart({ mode:'roam', name:'배회' });
   showTask('배회', tn + '의 센터',
     G.outUnlocked ? '셔터 밖에 야드와 도로가 있습니다.'
                   : '돌아다니면 지도가 채워집니다. 다 채우면 셔터가 열립니다.');
@@ -189,18 +191,26 @@ function bindSheet(){
   document.getElementById('overlay').addEventListener('click', e=>{
     resumeAudio();
     const act = e.target.getAttribute && e.target.getAttribute('data-act');
+    /* 리뷰 — 결과 화면의 이벤트 줄을 누르면 그 3초 전부터 */
+    const row = e.target.closest ? e.target.closest('li[data-rt]') : null;
+    if(row){ replayStart(Math.max(0, parseFloat(row.getAttribute('data-rt')) - 3)); return; }
+    if(act === 'review'){ replayStart(0); return; }
+    if(act === 'introGo'){ introGo(); return; }
+    if(act === 'introBack'){ introBack(); return; }
+    if(act === 'introReview'){ introReview(); return; }
     if(act === 'cert'){ registerCert(); return; }
     if(act === 'inspGood'){ inspAnswer(false); return; }
     if(act === 'inspBad'){ inspAnswer(true); return; }
     if(act === 'inspNext'){ inspNext(); return; }
     if(act === 'inspFix'){ inspFix(); return; }
     if(act === 'eduDrive'){ eduDrive(); return; }
-    if(act === 'eduCourse'){ autoFull(); eduEnter(); return; }
-    if(act === 'drillPick'){ autoFull(); drillStart('pick'); return; }
+    if(act === 'eduCourse'){ introGate('edu', ()=>{ autoFull(); eduEnter(); }, ()=> showSheet(eduMenuSheet())); return; }
+    if(act === 'drillPick'){ introGate('drill', ()=>{ autoFull(); drillStart('pick'); }, ()=> showSheet(eduMenuSheet())); return; }
     if(act === 'practiceMenu'){ if(G.mode !== 'menu'){ G.running = false; G.mode = 'menu'; clearPractice(); resetWorld(); } showSheet(practiceSheet()); return; }
-    if(act && act.indexOf('course:') === 0){ autoFull(); readMenuName(); courseStart(act.slice(7)); return; }
+    if(act && act.indexOf('course:') === 0){ introGate(act, ()=>{ autoFull(); readMenuName(); courseStart(act.slice(7)); }, ()=> showSheet(practiceSheet())); return; }
     if(act === 'courseAgain'){ autoFull(); courseStart(G.course); return; }
-    if(act === 'workBegin'){ autoFull(); workBegin(); return; }
+    if(act === 'workBegin'){ introGate('work', ()=>{ autoFull(); workBegin(); }, ()=> showSheet(workSheet())); return; }
+    if(act === 'workNext'){ autoFull(); workBegin(); return; }
     if(act === 'workReset'){ workReset(); return; }
     if(act === 'drillNext'){ drillNext(); return; }
     if(act === 'drillAgain'){ drillAgain(); return; }
@@ -218,13 +228,15 @@ function bindSheet(){
     }else if(id === 'btnSpeed'){
       autoFull(); readMenuName(); showSheet(speedSheet());
     }else if(id === 'btnRush'){
-      autoFull(); rushStart();
+      if(G.mode === 'menu') introGate('rush', ()=>{ autoFull(); rushStart(); }, ()=> showSheet(speedSheet()));
+      else { autoFull(); rushStart(); }
     }else if(id === 'btnDaily'){
-      autoFull(); dailyStart();
+      if(G.mode === 'menu') introGate('daily', ()=>{ autoFull(); dailyStart(); }, ()=> showSheet(speedSheet()));
+      else { autoFull(); dailyStart(); }
     }else if(id === 'btnDrive'){
-      autoFull(); readMenuName(); startDrive();
+      readMenuName(); introGate('drive', ()=>{ autoFull(); startDrive(); }, ()=> showSheet(menuSheet()));
     }else if(id === 'btnRoam'){
-      autoFull(); readMenuName(); startRoam();
+      readMenuName(); introGate('roam', ()=>{ autoFull(); startRoam(); }, ()=> showSheet(menuSheet()));
     }else if(id === 'btnCert'){
       readMenuName(); refreshCerts(()=> showSheet(certListSheet()));
     }else if(id === 'btnBack'){

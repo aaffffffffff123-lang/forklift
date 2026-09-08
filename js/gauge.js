@@ -9,12 +9,19 @@ function drawInstruments(){
   const gr = document.getElementById('gReach');
   gr.textContent = String(Math.round(truck.reach*100));
   gr.className = 'v' + (truck.reach > CFG.reachOut ? ' blue' : '');
+  /* 숫자는 실제 지겟발 각도. 처짐이 0.3° 넘게 끼면 아래 줄에 따로 보여준다 */
   const fa = forkAngle();
   const gt = document.getElementById('gTilt');
   const shake = Math.abs(G.sway) > 0.012 ? ' ~' : '';
   if(fa < -0.005){ gt.textContent = '전경 ' + dg(fa) + '°' + shake; gt.className = 'v bad'; }
   else if(fa >= CFG.keepTilt){ gt.textContent = '후경 ' + dg(fa) + '°' + shake; gt.className = 'v ok'; }
+  else if(fa >= CFG.tolTilt){ gt.textContent = '후경 ' + dg(fa) + '°' + shake; gt.className = 'v blue'; }
   else { gt.textContent = '수평 ' + dg(fa) + '°' + shake; gt.className = 'v blue'; }
+  const gd = document.getElementById('gDroop');
+  if(gd){
+    const dr = forkDroop();
+    gd.textContent = dr > 0.005 ? '처짐 −' + dg(dr) + '°' : '';
+  }
 
   const gld = document.getElementById('gLoad');
   if(truck.carry){
@@ -171,7 +178,7 @@ function drawGauge(){
   const hOk = okY && okT;
   gSide.save();
   gSide.translate(tipX - FL, fy);
-  gSide.rotate(-g.tilt*1.8);
+  gSide.rotate(-g.tilt);   // 실각 그대로. 예전에는 1.8배로 과장해 그렸다
   gSide.fillStyle = hOk ? OK_FILL : NG_FILL;
   gSide.strokeStyle = hOk ? OK_EDGE : NG_EDGE;
   gSide.lineWidth = 2.5;
@@ -276,7 +283,7 @@ function drawPlace(){
   const py = base - Math.max(q.dy, -0.05)*SY;
   gSide.save();
   gSide.translate(x0 + 74, py);
-  gSide.rotate(-q.tilt*1.8);
+  gSide.rotate(-q.tilt);
   gSide.fillStyle = PAL_FILL;
   gSide.strokeStyle = okTilt ? PAL_EDGE : NG_EDGE;
   gSide.lineWidth = okTilt ? 2 : 3;
