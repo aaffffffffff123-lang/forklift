@@ -39,7 +39,7 @@ const BRAND =
     '<circle cx="60" cy="74" r="8.5" fill="#2E3742"/><circle cx="60" cy="74" r="3.2" fill="#8A96A2"/>' +
     '<circle cx="88" cy="74" r="8.5" fill="#2E3742"/><circle cx="88" cy="74" r="3.2" fill="#8A96A2"/>' +
   '</svg>' +
-  '<div><h1>지게차 연수원</h1>' +
+  `<div><h1 lang="${forkliftTitle.lang}">${forkliftTitle.text}</h1>` +
   '<div class="sub2">리치트럭 · 좁은 통로형</div></div></div>';
 
 function menuSheet(){
@@ -143,7 +143,7 @@ function backToMenu(){
   applyTime(2);
   if(scene.fog){ scene.fog.near = TIMES[2].fog[0]; scene.fog.far = TIMES[2].fog[1]; }
   refreshCerts();
-  showTask('준비', '지게차 연수원', '');
+  showTask('준비', forkliftTitle.text, '');
   showSheet(menuSheet());
 }
 function enterMode(){

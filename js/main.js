@@ -131,7 +131,7 @@ function init(){
   });
   bindReplay();
   refreshCerts();
-  showTask('준비', '지게차 연수원', '');
+  showTask('준비', forkliftTitle.text, '');
   showSheet(menuSheet());
 
   updateLabels();

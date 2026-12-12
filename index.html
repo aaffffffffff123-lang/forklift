@@ -426,7 +426,32 @@
 </style>
 </head>
 <body>
-<div id="boot"><div class="bootbox">지게차 연수원 · 불러오는 중</div></div>
+<div id="boot"><div class="bootbox"><span id="bootTitle">지게차 연수원</span> · 불러오는 중</div></div>
+<script>
+  // The training UI is Korean. Its game title follows the arcade card language.
+  const forkliftTitle = (() => {
+    const titles = {
+      ko: '지게차 연수원', en: 'Forklift Academy', ja: 'フォークリフト教習所',
+      'zh-Hans': '叉车训练班', 'zh-Hant': '堆高機訓練班'
+    };
+    let preference;
+    try { preference = localStorage.getItem('arcade.language'); } catch {}
+    for (const tag of [preference, ...(navigator.languages || []), navigator.language]) {
+      if (!tag || tag === 'auto') continue;
+      try {
+        const locale = new Intl.Locale(tag);
+        const lang = locale.language === 'zh' ? 'zh-' + locale.maximize().script : locale.language;
+        if (Object.hasOwn(titles, lang)) return { lang, text: titles[lang] };
+      } catch {}
+    }
+    return { lang: 'ko', text: titles.ko };
+  })();
+  document.title = forkliftTitle.text;
+  document.querySelector('title').lang = forkliftTitle.lang;
+  const bootTitle = document.getElementById('bootTitle');
+  bootTitle.textContent = forkliftTitle.text;
+  bootTitle.lang = forkliftTitle.lang;
+</script>
 <canvas id="scene"></canvas>
 
 <div id="hud">
@@ -606,9 +631,9 @@
 <script src="js/audio.js?v=20260908"></script>
 <script src="js/charge.js?v=20260908"></script>
 <script src="js/store.js?v=20260908"></script>
-<script src="js/ui.js?v=20260908"></script>
+<script src="js/ui.js?v=localized-title"></script>
 <script src="js/intro.js?v=20260908"></script>
 <script src="js/replay.js?v=20260908"></script>
-<script src="js/main.js?v=20260908"></script>
+<script src="js/main.js?v=localized-title"></script>
 </body>
 </html>
