@@ -172,12 +172,12 @@ function eduClear(){ try{ window.localStorage.removeItem(eduKey()); }catch(e){} 
 function eduMenuSheet(){
   const sv = eduLoad();
   const cont = sv && sv.step > 0 && sv.step < TUT.length
-    ? '<div class="sub">' + esc(G.playerName || '이름 없이') + ' · ' + (sv.step + 1) + '단계까지 진행했습니다</div>'
+    ? '<div class="sub">' + (G.playerName ? '<bdi translate="no">' + esc(G.playerName) + '</bdi>' : '이름 없이') + ' · ' + (sv.step + 1) + '단계까지 진행했습니다</div>'
     : '<div class="sub">시업점검부터 운행 실습까지 한 번에 진행합니다</div>';
   return '<h1>교육 모드</h1>' + cont + '<ul>' +
     '<li><b>교육 과정</b> 시업점검부터 충전까지 ' + TUT.length + '단계</li>' +
     '<li><b>꽂기 연습</b> 지겟발 맞추기만 ' + PICK_LEVELS.length + '단계 · 감점 없음</li>' +
-    '<li>주행은 <b>연습장</b>의 자격시험 코스와 검지선 코스에서</li>' +
+    '<li data-locale-sentence="eduPractice">주행은 <b>연습장</b>의 자격시험 코스와 검지선 코스에서</li>' +
     '</ul><div class="row">' +
     '<button class="btn primary" data-act="eduCourse">교육 과정</button>' +
     '<button class="btn" data-act="drillPick">꽂기 연습</button>' +
@@ -190,7 +190,7 @@ function eduEnter(){
   const sv = eduLoad();
   if(sv && sv.step > 0 && sv.step < TUT.length){
     showSheet('<h1>이어서 하기</h1>' +
-      '<div class="sub">' + esc(G.playerName || '이름 없이') + ' · ' +
+      '<div class="sub">' + (G.playerName ? '<bdi translate="no">' + esc(G.playerName) + '</bdi>' : '이름 없이') + ' · ' +
       (sv.step + 1) + '단계까지 진행했습니다</div>' +
       '<div class="row"><button class="btn primary" data-act="eduResume">이어서 하기</button>' +
       '<button class="btn" data-act="eduRestart">처음부터</button></div>');

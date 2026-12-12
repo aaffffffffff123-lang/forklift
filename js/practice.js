@@ -206,8 +206,8 @@ function drawCourseMap(){
   const s0 = c.pts[0];
   g.fillStyle = '#F2B705'; g.beginPath(); g.arc(X(s0.x), Z(s0.z), 7, 0, Math.PI*2); g.fill();
   g.fillStyle = '#5A6875'; g.font = 'bold 15px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-  g.fillText('출발', X(s0.x) + 11, Z(s0.z));
-  if(c.finish){ g.fillStyle = '#F2B705'; g.beginPath(); g.arc(X(c.finish.x), Z(c.finish.z), 7, 0, Math.PI*2); g.fill(); g.fillStyle = '#5A6875'; g.fillText('도착', X(c.finish.x) + 11, Z(c.finish.z)); }
+  g.fillText(GameLocale.text('출발'), X(s0.x) + 11, Z(s0.z));
+  if(c.finish){ g.fillStyle = '#F2B705'; g.beginPath(); g.arc(X(c.finish.x), Z(c.finish.z), 7, 0, Math.PI*2); g.fill(); g.fillStyle = '#5A6875'; g.fillText(GameLocale.text('도착'), X(c.finish.x) + 11, Z(c.finish.z)); }
   // 궤적 — 속도로 색을 준다 (느림 초록 → 빠름 파랑)
   const fr = REC.frames;
   if(fr.length > 1){

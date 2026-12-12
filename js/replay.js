@@ -21,7 +21,7 @@ function replayStart(t0){
   if(!recHas()) return;
   RP.prevMode = G.mode;
   RP.prevView = G.view;
-  RP.sheet = document.getElementById('sheet').innerHTML;
+  RP.sheet = GameLocale.sourceHTML(document.getElementById('sheet'));
   RP.saved = { x:truck.x, z:truck.z, h:truck.h, lift:truck.lift, reach:truck.reach, tilt:truck.tilt, steer:truck.steer, v:truck.v, carry:truck.carry, sway:G.sway };
   hideSheet();
   G.mode = 'replay'; G.running = false;
@@ -50,7 +50,7 @@ function replayStart(t0){
   replayCamera(1);
   replayPaint();
   const m = REC.meta || {};
-  document.getElementById('rpName').textContent = (m.name || '리뷰') + (m.course ? ' · ' + m.course : '');
+  GameLocale.setText(document.getElementById('rpName'), (m.name || '리뷰') + (m.course ? ' · ' + m.course : ''));
 }
 
 function replayExit(){
@@ -191,10 +191,10 @@ function replayZoom(f){ RP.zoom = clamp(RP.zoom * f, 0.45, 3.0); }
 function replayBuildMarks(){
   const box = document.getElementById('rpMarks');
   const ev = recShown();
-  box.innerHTML = ev.map((e, i)=>{
+  GameLocale.setHTML(box, ev.map((e, i)=>{
     const k = REC_KIND[e.k] || { col:'#5A6875' };
     return '<i data-i="' + i + '" style="left:' + (RP.dur > 0 ? e.t/RP.dur*100 : 0).toFixed(2) + '%;background:' + k.col + '" title="' + esc(e.m) + '"></i>';
-  }).join('');
+  }).join(''));
 }
 function replayJumpEvent(dir){
   const ev = recShown();
@@ -219,7 +219,7 @@ function replayPaint(){
   document.getElementById('rpTime').textContent = fmtTime(RP.t) + ' / ' + fmtTime(RP.dur);
   document.getElementById('rpPlay').textContent = RP.play ? '❚❚' : '▶';
   document.getElementById('rpSpeed').textContent = RP.speed + '×';
-  document.getElementById('rpView').textContent = RP_VIEW_NAME[RP.view];
+  GameLocale.setText(document.getElementById('rpView'), RP_VIEW_NAME[RP.view]);
   // 가까운 이벤트 — 3초 전부터 2초 뒤까지 보여준다
   const ev = recShown();
   let near = -1;
@@ -230,7 +230,7 @@ function replayPaint(){
     if(near < 0){ el.textContent = ''; el.className = 'rpEv'; }
     else{
       const e = ev[near], k = REC_KIND[e.k] || { n:e.k, col:'#5A6875' };
-      el.innerHTML = '<b style="color:' + k.col + '">' + k.n + '</b> ' + esc(e.m) + ' <span class="t">' + fmtTime(e.t) + '</span>';
+      GameLocale.setHTML(el, '<b style="color:' + k.col + '">' + k.n + '</b> ' + esc(e.m) + ' <span class="t">' + fmtTime(e.t) + '</span>');
       el.className = 'rpEv on';
     }
   }

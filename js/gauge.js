@@ -13,24 +13,24 @@ function drawInstruments(){
   const fa = forkAngle();
   const gt = document.getElementById('gTilt');
   const shake = Math.abs(G.sway) > 0.012 ? ' ~' : '';
-  if(fa < -0.005){ gt.textContent = '전경 ' + dg(fa) + '°' + shake; gt.className = 'v bad'; }
-  else if(fa >= CFG.keepTilt){ gt.textContent = '후경 ' + dg(fa) + '°' + shake; gt.className = 'v ok'; }
-  else if(fa >= CFG.tolTilt){ gt.textContent = '후경 ' + dg(fa) + '°' + shake; gt.className = 'v blue'; }
-  else { gt.textContent = '수평 ' + dg(fa) + '°' + shake; gt.className = 'v blue'; }
+  if(fa < -0.005){ GameLocale.setText(gt, '전경 ' + dg(fa) + '°' + shake); gt.className = 'v bad'; }
+  else if(fa >= CFG.keepTilt){ GameLocale.setText(gt, '후경 ' + dg(fa) + '°' + shake); gt.className = 'v ok'; }
+  else if(fa >= CFG.tolTilt){ GameLocale.setText(gt, '후경 ' + dg(fa) + '°' + shake); gt.className = 'v blue'; }
+  else { GameLocale.setText(gt, '수평 ' + dg(fa) + '°' + shake); gt.className = 'v blue'; }
   const gd = document.getElementById('gDroop');
   if(gd){
     const dr = forkDroop();
-    gd.textContent = dr > 0.005 ? '처짐 −' + dg(dr) + '°' : '';
+    GameLocale.setText(gd, dr > 0.005 ? '처짐 −' + dg(dr) + '°' : '');
   }
 
   const gld = document.getElementById('gLoad');
   if(truck.carry){
     const w = truck.carry.w || 0;
     const use = Math.round(w / Math.max(residualKg(truck.lift), 1) * 100);
-    gld.textContent = w + '·' + use + '%';
+    GameLocale.setText(gld, w + '·' + use + '%');
     gld.className = 'v' + (use >= 100 ? ' bad' : (use >= 80 ? ' blue' : ' ok'));
   }else{
-    gld.textContent = '없음';
+    GameLocale.setText(gld, '없음');
     gld.className = 'v';
   }
 
@@ -95,10 +95,10 @@ function drawSteer(deg){
   c.fillStyle = hot;
   c.font = 'bold 22px ui-monospace, "Roboto Mono", monospace';
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText(neutral ? '중립' : ((deg < 0 ? '좌 ' : '우 ') + Math.round(av) + '°'), cx, 52);
+  c.fillText(GameLocale.text(neutral ? '중립' : ((deg < 0 ? '좌 ' : '우 ') + Math.round(av) + '°')), cx, 52);
   c.font = 'bold 11px Pretendard, sans-serif';
   c.fillStyle = '#5A6875';
-  c.fillText('구동륜 방향', cx, 72);
+  c.fillText(GameLocale.text('구동륜 방향'), cx, 72);
 }
 
 const gTop = document.getElementById('alignTop').getContext('2d');
@@ -190,8 +190,7 @@ function drawGauge(){
   const st = g.state;
   const showAdh = g.sticky && (G.adhShow !== false);
   const tw = Math.round((g.twist || 0)*180/Math.PI);
-  lbl.textContent =
-      st === 'over' ? '파렛트 위로 지나갑니다'
+  GameLocale.setText(lbl, st === 'over' ? '파렛트 위로 지나갑니다'
     : st === 'under' ? '파렛트 밑으로 지나갑니다 · 포크를 올리세요'
     : st === 'poke' ? '화물을 찌릅니다 · 포크를 내리세요'
     : st === 'side' ? '막힌 면 · 열린 면으로 돌아가세요'
@@ -204,9 +203,9 @@ function drawGauge(){
     : g.inserted && g.pen >= 0.85 ? '들어올리세요'
     : g.inserted && g.pen >= 0.50 ? '반삽입 · 더 넣으세요'
     : g.room > 0.03 ? '리치를 더 내미세요 · ' + Math.round(g.reach*100) + 'cm'
-    : '차체를 더 붙이세요';
+    : '차체를 더 붙이세요');
   lbl.className = 'lbl ' + ((st === 'in' && okT && !(showAdh && !g.peeled && g.inserted)) ? 'ok' : 'bad');
-  lbl2.textContent = (g.stack ? '겹침 ' + (g.band === 1 ? '위층' : '아래층') + ' · ' : '') + '높이 ' + (cm >= 0 ? '+' : '') + cm + 'cm' + (showAdh ? ' · 붙음' : '');
+  GameLocale.setText(lbl2, (g.stack ? '겹침 ' + (g.band === 1 ? '위층' : '아래층') + ' · ' : '') + '높이 ' + (cm >= 0 ? '+' : '') + cm + 'cm' + (showAdh ? ' · 붙음' : ''));
   lbl2.className = 'lbl2 ' + (st === 'in' && okT ? 'ok' : 'bad');
 }
 
@@ -264,8 +263,8 @@ function drawPlace(){
   gTop.fillStyle = '#5A6875';
   gTop.font = 'bold 11px ui-monospace, monospace';
   gTop.textAlign = 'left';
-  gTop.fillText('편차 ' + Math.round(off*100) + 'cm', 5, 13);
-  gTop.fillText('각도 ' + Math.round(Math.abs(q.ang)*180/Math.PI) + '°', 5, 27);
+  gTop.fillText(GameLocale.text('편차 ' + Math.round(off*100) + 'cm'), 5, 13);
+  gTop.fillText(GameLocale.text('각도 ' + Math.round(Math.abs(q.ang)*180/Math.PI) + '°'), 5, 27);
 
   /* ── 옆에서 본 모습 ── */
   const SY = 150, base = 74, x0 = 34;
@@ -277,7 +276,7 @@ function drawPlace(){
   gSide.fillStyle = '#5A6875';
   gSide.font = 'bold 11px ui-monospace, monospace';
   gSide.textAlign = 'left';
-  gSide.fillText(q.rack ? '랙 단' : '바닥', 5, 88);
+  gSide.fillText(GameLocale.text(q.rack ? '랙 단' : '바닥'), 5, 88);
 
   // 내 팔레트 — 마스트 기울기만큼 기운다
   const py = base - Math.max(q.dy, -0.05)*SY;
@@ -300,31 +299,29 @@ function drawPlace(){
   gSide.stroke();
   gSide.fillStyle = hOk ? OK_EDGE : (okDown ? '#0F4A9C' : NG_EDGE);
   gSide.textAlign = 'right';
-  gSide.fillText((q.dy >= 0 ? '+' : '') + Math.round(q.dy*100) + 'cm', 214, base - 6);
+  gSide.fillText(GameLocale.text((q.dy >= 0 ? '+' : '') + Math.round(q.dy*100) + 'cm'), 214, base - 6);
 
   if(q.surf){
     const gap = q.gap, wall = q.wall;
     const tight = gap != null && gap <= 0.05 && gap >= -0.01;
-    lbl.textContent =
-      !okTilt ? '마스트를 수평으로'
+    GameLocale.setText(lbl, !okTilt ? '마스트를 수평으로'
       : !okDown ? '바닥보다 낮습니다 · 더 올리세요'
       : gap != null && gap < -0.01 ? '앞 파렛트와 겹칩니다 · ' + Math.round(-gap*100) + 'cm'
       : gap != null ? '앞 파렛트 간격 ' + Math.round(gap*1000) + 'mm' + (tight ? ' · 밀착' : '')
-      : (wall != null ? '벽까지 ' + Math.round(wall*100) + 'cm' : '내려놓기 가능');
+      : (wall != null ? '벽까지 ' + Math.round(wall*100) + 'cm' : '내려놓기 가능'));
     lbl.className = 'lbl ' + ((okTilt && okDown && (gap == null || tight)) ? 'ok' : 'bad');
-    lbl2.textContent = (q.id === 'bed' ? '적재함' : '엘베') + ' · 여유 ' + (q.dy >= 0 ? '+' : '') + Math.round(q.dy*100) + 'cm' + (wall != null ? ' · 벽 ' + Math.round(wall*100) + 'cm' : '');
+    GameLocale.setText(lbl2, (q.id === 'bed' ? '적재함' : '엘베') + ' · 여유 ' + (q.dy >= 0 ? '+' : '') + Math.round(q.dy*100) + 'cm' + (wall != null ? ' · 벽 ' + Math.round(wall*100) + 'cm' : ''));
     lbl2.className = 'lbl2 ' + (okDown && okTilt ? 'ok' : 'bad');
     return;
   }
-  lbl.textContent =
-    !okTilt ? '마스트를 수평으로'
+  GameLocale.setText(lbl, !okTilt ? '마스트를 수평으로'
     : q.fit === false ? '화물 높이 초과 · 이 단에는 안 들어갑니다'
     : !okDown ? '단보다 낮습니다 · 더 올리세요'
     : !okXZ ? '위치 이탈 · ' + Math.round(off*100) + 'cm'
     : !okAng ? '각도 틀어짐'
-    : (q.dy > 0.35 ? '자리 맞음 · ' + Math.round(q.dy*100) + 'cm 더 내리세요' : (off <= 0.03 ? '정중앙 · 내려놓기' : '내려놓기 가능 · 편차 ' + Math.round(off*100) + 'cm'));
+    : (q.dy > 0.35 ? '자리 맞음 · ' + Math.round(q.dy*100) + 'cm 더 내리세요' : (off <= 0.03 ? '정중앙 · 내려놓기' : '내려놓기 가능 · 편차 ' + Math.round(off*100) + 'cm')));
   lbl.className = 'lbl ' + ((okTilt && okDown && okXZ && okAng && q.fit !== false) ? 'ok' : 'bad');
-  lbl2.textContent = (q.base ? '얹기 · ' : '') + '여유 ' + (q.dy >= 0 ? '+' : '') + Math.round(q.dy*100) + 'cm' + (q.clear && isFinite(q.clear) ? ' · 단 높이 ' + Math.round(q.clear*100) + 'cm' : '');
+  GameLocale.setText(lbl2, (q.base ? '얹기 · ' : '') + '여유 ' + (q.dy >= 0 ? '+' : '') + Math.round(q.dy*100) + 'cm' + (q.clear && isFinite(q.clear) ? ' · 단 높이 ' + Math.round(q.clear*100) + 'cm' : ''));
   lbl2.className = 'lbl2 ' + (okDown && okTilt && q.fit !== false ? 'ok' : 'bad');
 }
 

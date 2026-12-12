@@ -167,13 +167,13 @@ function updateRoamPanel(dt){
   const ex = document.getElementById('rExp');
   ex.textContent = Math.round(rate*100) + '%';
   ex.className = 'v' + (G.outUnlocked ? ' ok' : '');
-  document.getElementById('rDist').textContent = fmtDist(G.dist);
-  document.getElementById('rGrade').textContent = gradeOf(G.dist);
+  GameLocale.setText(document.getElementById('rDist'), fmtDist(G.dist));
+  GameLocale.setText(document.getElementById('rGrade'), gradeOf(G.dist));
   let dn = 0; for(const k in G.disc) dn++;
-  document.getElementById('rDisc').textContent = dn + ' / ' + DISCOVERIES.length;
-  document.getElementById('rGoal').textContent = G.goal ? G.goal.id : '-';
-  document.getElementById('rGoalD').textContent = G.goal
+  GameLocale.setText(document.getElementById('rDisc'), dn + ' / ' + DISCOVERIES.length);
+  GameLocale.setText(document.getElementById('rGoal'), G.goal ? G.goal.id : '-');
+  GameLocale.setText(document.getElementById('rGoalD'), G.goal
     ? Math.round(Math.hypot(truck.x - G.goal.x, truck.z - G.goal.z)) + 'm · 누적 ' + G.found + '곳'
-    : '';
+    : '');
 }
 

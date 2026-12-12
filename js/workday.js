@@ -48,7 +48,7 @@ function workGrade(total){
 function workSheet(){
   readMenuName(); workLoad();
   const p = dayParams(WK.day);
-  return '<h1>근무</h1><div class="sub">' + esc(G.playerName || '이름 없이') + ' · ' + WK.day + '일차 · 누적 ' + WK.total + '점 · ' + workGrade(WK.total) + '</div>' +
+  return '<h1>근무</h1><div class="sub">' + (G.playerName ? '<bdi translate="no">' + esc(G.playerName) + '</bdi>' : '이름 없이') + ' · ' + WK.day + '일차 · 누적 ' + WK.total + '점 · ' + workGrade(WK.total) + '</div>' +
     '<ul><li>하루 ' + p.n + '건 처리 후 충전. 기본 ' + SCORE.base + '점에서 파손 ' + SCORE.perDamage + '점, 지적 ' + SCORE.perFault + '점씩 깎이고 정중앙 적재는 30점씩 더합니다' +
     (p.time ? ', ' + p.time + '분을 넘기면 초당 ' + SCORE.perSec + '점' : '') + '</li>' +
     '<li>오늘 나오는 일: ' + p.types.map(t=> MISSION_NAMES[t]).join(' · ') + '</li>' +

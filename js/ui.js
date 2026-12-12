@@ -2,12 +2,12 @@
    화면
    ============================================================ */
 function showTask(eyebrow, title, desc){
-  document.getElementById('taskEyebrow').textContent = eyebrow;
-  document.getElementById('taskTitle').innerHTML = title;
-  document.getElementById('taskDesc').innerHTML = desc || '';
+  GameLocale.setText(document.getElementById('taskEyebrow'), eyebrow);
+  GameLocale.setHTML(document.getElementById('taskTitle'), title);
+  GameLocale.setHTML(document.getElementById('taskDesc'), desc || '');
 }
 function showSheet(html, corner){
-  document.getElementById('sheet').innerHTML = html;
+  GameLocale.setHTML(document.getElementById('sheet'), html);
   const ov = document.getElementById('overlay');
   ov.classList.remove('hide');
   ov.classList.toggle('corner', !!corner);
@@ -39,8 +39,8 @@ const BRAND =
     '<circle cx="60" cy="74" r="8.5" fill="#2E3742"/><circle cx="60" cy="74" r="3.2" fill="#8A96A2"/>' +
     '<circle cx="88" cy="74" r="8.5" fill="#2E3742"/><circle cx="88" cy="74" r="3.2" fill="#8A96A2"/>' +
   '</svg>' +
-  `<div><h1 lang="${forkliftTitle.lang}">${forkliftTitle.text}</h1>` +
-  '<div class="sub2">리치트럭 · 좁은 통로형</div></div></div>';
+  '<div><h1>지게차 연수원</h1>' +
+  '<div class="sub2">리치트럭 · 좁은 통로형</div>' + GameLocale.picker() + '</div></div>';
 
 function menuSheet(){
   return BRAND +
@@ -48,9 +48,9 @@ function menuSheet(){
       '<input id="menuName" type="text" maxlength="12" placeholder="이름 (선택)" value="' + esc(G.playerName) + '">' +
       '<div class="hint">이름을 넣으면 기록과 이어하기가 따로 저장됩니다. 비워도 바로 시작됩니다.</div>' +
     '</div><ul>' +
-    '<li>오른쪽 위 <b>⋯</b> 를 누르면 확대·축소, 시점, 조작반 크기, 전체 화면 버튼이 나옵니다</li>' +
-    '<li><b>시점</b> 은 운전석 · 쿼터뷰 · 지겟발 · 자동 넷입니다. 자동은 팔레트가 가까워지면 위에서 내려다보게 바뀝니다</li>' +
-    '<li>조작은 <b>교육</b>에서 하나씩 배웁니다. <b>근무</b>는 일차가 올라갈수록 어려워집니다</li>' +
+    '<li data-locale-sentence="menuTools">오른쪽 위 <b>⋯</b> 를 누르면 확대·축소, 시점, 조작반 크기, 전체 화면 버튼이 나옵니다</li>' +
+    '<li data-locale-sentence="menuView"><b>시점</b> 은 운전석 · 쿼터뷰 · 지겟발 · 자동 넷입니다. 자동은 팔레트가 가까워지면 위에서 내려다보게 바뀝니다</li>' +
+    '<li data-locale-sentence="menuModes">조작은 <b>교육</b>에서 하나씩 배웁니다. <b>근무</b>는 일차가 올라갈수록 어려워집니다</li>' +
     '</ul><div class="row">' +
     '<button class="btn primary" id="btnEdu">교육</button>' +
     '<button class="btn" id="btnWork">근무</button>' +
@@ -143,7 +143,7 @@ function backToMenu(){
   applyTime(2);
   if(scene.fog){ scene.fog.near = TIMES[2].fog[0]; scene.fog.far = TIMES[2].fog[1]; }
   refreshCerts();
-  showTask('준비', forkliftTitle.text, '');
+  showTask('준비', '지게차 연수원', '');
   showSheet(menuSheet());
 }
 function enterMode(){
@@ -157,7 +157,7 @@ function readMenuName(){
 function registerCert(){
   const el = document.getElementById('certName');
   const name = (el && el.value || '').trim();
-  if(!name){ if(el){ el.focus(); el.placeholder = '이름을 입력하세요'; } return; }
+  if(!name){ if(el){ el.focus(); GameLocale.setAttr(el, 'placeholder', '이름을 입력하세요'); } return; }
   G.playerName = name;
   const r = scoreBreak();
   const d = new Date();
@@ -281,7 +281,7 @@ function updateRisk(){
   if(!G.risk || !G.running){ el.style.display = 'none'; return; }
   el.style.display = 'block';
   el.className = G.risk.lv === 'warn' ? 'warn' : '';
-  document.getElementById('riskMsg').textContent = G.risk.msg;
+  GameLocale.setText(document.getElementById('riskMsg'), G.risk.msg);
   document.getElementById('riskBar').style.width = (G.risk.r*100).toFixed(0) + '%';
 }
 function updateHUD(dt){
@@ -408,11 +408,10 @@ function tourShow(){
   if(!step){ tourEnd(); return; }
   const box = document.getElementById('tour');
   const ring = document.getElementById('tourRing');
-  document.getElementById('tourTtl').textContent = step.t;
-  document.getElementById('tourTxt').textContent = step.d;
-  document.getElementById('tourN').textContent = (TOUR_S.i+1) + ' / ' + TOUR.length;
-  document.getElementById('tourNext').textContent =
-    (TOUR_S.i + 1 >= TOUR.length) ? '시작' : '다음';
+  GameLocale.setText(document.getElementById('tourTtl'), step.t);
+  GameLocale.setText(document.getElementById('tourTxt'), step.d);
+  GameLocale.setText(document.getElementById('tourN'), (TOUR_S.i+1) + ' / ' + TOUR.length);
+  GameLocale.setText(document.getElementById('tourNext'), (TOUR_S.i + 1 >= TOUR.length) ? '시작' : '다음');
   box.style.display = 'block';
 
   const W = window.innerWidth, H = window.innerHeight;
@@ -512,7 +511,7 @@ function paintBar(){
   const btn = document.getElementById('btnBar');
   bar.classList.toggle('closed', !G.barOpen);
   btn.textContent = G.barOpen ? '✕' : '⋯';
-  btn.title = G.barOpen ? '접기' : '펼치기';
+  GameLocale.setAttr(btn, 'title', G.barOpen ? '접기' : '펼치기');
   btn.classList.toggle('blink', G.barOpen && !barLearned());
 }
 function toggleBar(){

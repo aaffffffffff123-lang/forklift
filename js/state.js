@@ -88,7 +88,7 @@ function fmtTime(t){ const m=Math.floor(t/60), s=Math.floor(t%60); return m+':'+
 function fmtDist(m){ return m >= 1000 ? (m/1000).toFixed(2) + ' km' : Math.round(m) + ' m'; }
 function toast(msg, good){
   const el = document.getElementById('toast');
-  el.textContent = msg;
+  GameLocale.setText(el, msg);
   el.className = 'show' + (good ? ' good' : '');
   G.toastT = good ? 2.2 : 1.6;
 }

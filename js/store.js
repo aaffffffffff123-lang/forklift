@@ -93,7 +93,7 @@ function recordRows(){
 function certListSheet(){
   const list = recordRows();
   const rows = list.length
-    ? list.map((c,i)=> '<tr><td>' + (i+1) + '</td><td>' + esc(c.name) + '</td>' +
+    ? list.map((c,i)=> '<tr><td>' + (i+1) + '</td><td translate="no">' + esc(c.name) + '</td>' +
         '<td class="num">' + (c.score === null ? '-' : c.score + '점') + '</td>' +
         '<td class="num">' + (c.rush === null ? '-' : fmtTime(c.rush)) + '</td>' +
         '<td class="dt">' + esc(c.date || c.rdate || '') + '</td></tr>').join('')

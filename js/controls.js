@@ -26,8 +26,8 @@ function setPedal(on){
   G.pedal = on;
   const b = document.getElementById('pedal');
   b.classList.toggle('on', on);
-  document.getElementById('pedalSt').textContent = on ? '해제' : '제동';
-  b.title = on ? '브레이크 해제됨 (Space)' : '브레이크 제동 중 (Space)';
+  GameLocale.setText(document.getElementById('pedalSt'), on ? '해제' : '제동');
+  GameLocale.setAttr(b, 'title', on ? '브레이크 해제됨 (Space)' : '브레이크 제동 중 (Space)');
 }
 
 function buildLevers(){
@@ -39,11 +39,10 @@ function buildLevers(){
     const el = document.createElement('div');
     el.className = 'lever';
     el.setAttribute('data-lever', name);
-    el.innerHTML =
-      '<div class="dir">' + m.up + '</div>' +
+    GameLocale.setHTML(el, '<div class="dir">' + m.up + '</div>' +
       '<div class="slot" style="height:' + h + 'px"><div class="mid"></div><div class="stem"></div><div class="knob"></div></div>' +
       '<div class="dir">' + m.down + '</div>' +
-      '<div class="cap">' + m.name + ' <b>' + m.keys + '</b></div>';
+      '<div class="cap">' + m.name + ' <b>' + m.keys + '</b></div>');
     wrap.appendChild(el);
     const L = levers[name];
     L.el = el; L.h = h;
@@ -227,7 +226,7 @@ function bindControls(){
 
   const block = ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '];
   window.addEventListener('keydown', e=>{
-    if(e.target && e.target.tagName === 'INPUT') return;
+    if(e.target?.matches('input, select, textarea')) return;
     if(e.key === 'Escape'){ if(G.mode !== 'menu'){ if(history.state && history.state.sim) history.back(); else backToMenu(); } return; }
     if(block.indexOf(e.key) >= 0) e.preventDefault();
     const k = e.key.toLowerCase();
@@ -237,7 +236,7 @@ function bindControls(){
     keys[k] = true;
   });
   window.addEventListener('keyup', e=>{
-    if(e.target && e.target.tagName === 'INPUT') return;
+    if(e.target?.matches('input, select, textarea')) return;
     const k = e.key.toLowerCase();
     if(k === 'h') setHorn(false);
     keys[k] = false;

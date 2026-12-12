@@ -180,21 +180,7 @@ function buildWorld(){
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 6.4, 10, 1, true),
       new THREE.MeshBasicMaterial({color:0xF2B705, transparent:true, opacity:0.30, side:THREE.DoubleSide}));
     beam.position.set(CHARGE.x, 3.2, CHARGE.z); scene.add(beam);
-    const cv = document.createElement('canvas');
-    cv.width = 256; cv.height = 64;
-    const cg = cv.getContext('2d');
-    cg.fillStyle = '#F2B705'; cg.strokeStyle = '#8B6E06'; cg.lineWidth = 4;
-    cg.beginPath(); cg.rect(3,3,250,58); cg.fill(); cg.stroke();
-    cg.fillStyle = '#1D2733';
-    cg.font = 'bold 34px Pretendard, sans-serif';
-    cg.textAlign = 'center'; cg.textBaseline = 'middle';
-    cg.fillText('충전 구역', 128, 34);
-    const tx = new THREE.CanvasTexture(cv);
-    tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
-    const sign = new THREE.Sprite(new THREE.SpriteMaterial({map:tx, transparent:true, depthTest:false}));
-    sign.scale.set(4.2, 1.05, 1);
-    sign.position.set(CHARGE.x, 5.7, CHARGE.z + 1.95);
-    sign.renderOrder = 5;
+    const sign = makeSign('충전 구역', 5.7, CHARGE.x, CHARGE.z + 1.95);
     scene.add(sign);
   }
 
@@ -209,17 +195,7 @@ function buildWorld(){
     addPaint(cxm, YARD.z1 - 0.4, w, 0.14);
     addPaint(YARD.x0 + 0.4, czm, 0.14, d);
     addPaint(YARD.x1 - 0.4, czm, 0.14, d);
-    const lab = new THREE.Sprite(new THREE.SpriteMaterial({ map:(function(){
-      const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-      const g = c.getContext('2d');
-      g.fillStyle = '#F2B705'; g.strokeStyle = '#8B6E06'; g.lineWidth = 4;
-      g.beginPath(); g.rect(3,3,250,58); g.fill(); g.stroke();
-      g.fillStyle = '#1D2733'; g.font = 'bold 32px Pretendard, sans-serif';
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('연습장', 128, 34);
-      const t = new THREE.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = THREE.LinearFilter;
-      return t;
-    })(), transparent:true, depthTest:false }));
+    const lab = makeSign('연습장', 4.6, cxm, YARD.z0 + 1.0);
     lab.scale.set(3.6, 0.9, 1);
     lab.position.set(cxm, 4.6, YARD.z0 + 1.0);
     lab.renderOrder = 5; scene.add(lab);

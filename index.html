@@ -389,7 +389,7 @@
   #rp .rpTop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px;}
   #rp .rpName{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--ink-2);flex:none;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%;}
-  #rp .rpName::before{content:'리뷰';background:#F2B705;color:var(--ink);padding:2px 7px;border-radius:999px;
+  #rp .rpName::before{content:attr(data-replay-label);background:#F2B705;color:var(--ink);padding:2px 7px;border-radius:999px;
     margin-right:8px;font-size:10.5px;letter-spacing:.08em;}
   #rp .rpTime{font-family:var(--mono);font-size:13px;font-weight:800;flex:none;}
   #rpTrack{position:relative;height:30px;cursor:pointer;touch-action:none;}
@@ -424,34 +424,11 @@
     #rp .rpBtns button[data-rp="back"], #rp .rpBtns button[data-rp="fwd"]{display:none;}
   }
 </style>
+<style>select[data-game-language]{font:600 13px system-ui;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 7px;max-width:9em}.brand select[data-game-language]{margin-top:6px}#zoomItems select[data-game-language]{align-self:center}</style>
 </head>
 <body>
 <div id="boot"><div class="bootbox"><span id="bootTitle">지게차 연수원</span> · 불러오는 중</div></div>
-<script>
-  // The training UI is Korean. Its game title follows the arcade card language.
-  const forkliftTitle = (() => {
-    const titles = {
-      ko: '지게차 연수원', en: 'Forklift Academy', ja: 'フォークリフト教習所',
-      'zh-Hans': '叉车训练班', 'zh-Hant': '堆高機訓練班'
-    };
-    let preference;
-    try { preference = localStorage.getItem('arcade.language'); } catch {}
-    for (const tag of [preference, ...(navigator.languages || []), navigator.language]) {
-      if (!tag || tag === 'auto') continue;
-      try {
-        const locale = new Intl.Locale(tag);
-        const lang = locale.language === 'zh' ? 'zh-' + locale.maximize().script : locale.language;
-        if (Object.hasOwn(titles, lang)) return { lang, text: titles[lang] };
-      } catch {}
-    }
-    return { lang: 'ko', text: titles.ko };
-  })();
-  document.title = forkliftTitle.text;
-  document.querySelector('title').lang = forkliftTitle.lang;
-  const bootTitle = document.getElementById('bootTitle');
-  bootTitle.textContent = forkliftTitle.text;
-  bootTitle.lang = forkliftTitle.lang;
-</script>
+<script src="js/game-i18n.js?v=1"></script>
 <canvas id="scene"></canvas>
 
 <div id="hud">
@@ -578,13 +555,14 @@
       <button data-r="rear" id="btnRear">후방</button>
       <button data-f="full" id="btnFull">전체</button>
       <button data-m="map" id="btnMap" class="hide">정보</button>
+      <span id="toolbarLanguage"></span>
       <button id="btnMute">♪</button>
       <button id="btnExit">메뉴</button>
     </span>
   </div>
 
   <div class="card" id="rp">
-    <div class="rpTop"><span class="rpName" id="rpName"></span><span class="rpEv" id="rpEv"></span><span class="rpTime" id="rpTime">0:00 / 0:00</span></div>
+    <div class="rpTop"><span class="rpName" id="rpName" data-replay-label="리뷰"></span><span class="rpEv" id="rpEv"></span><span class="rpTime" id="rpTime">0:00 / 0:00</span></div>
     <div id="rpTrack"><div id="rpFill"></div><div id="rpMarks"></div><div id="rpHead"></div></div>
     <div class="rpBtns">
       <button class="pri" data-rp="play" id="rpPlay">▶</button>
@@ -607,33 +585,33 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="js/config.js?v=20260908"></script>
-<script src="js/state.js?v=20260908"></script>
+<script src="js/state.js?v=lang1"></script>
 <script src="js/record.js?v=20260908"></script>
 <script src="js/pallet.js?v=20260908"></script>
 <script src="js/phys.js?v=20260908"></script>
-<script src="js/assets.js?v=20260908"></script>
-<script src="js/world.js?v=20260908"></script>
-<script src="js/dock.js?v=20260908"></script>
+<script src="js/assets.js?v=lang1"></script>
+<script src="js/world.js?v=lang1"></script>
+<script src="js/dock.js?v=lang1"></script>
 <script src="js/driver.js?v=20260908"></script>
-<script src="js/controls.js?v=20260908"></script>
+<script src="js/controls.js?v=lang1"></script>
 <script src="js/truck.js?v=20260908"></script>
 <script src="js/fork.js?v=20260908"></script>
 <script src="js/hazard.js?v=20260908"></script>
-<script src="js/roam.js?v=20260908"></script>
+<script src="js/roam.js?v=lang1"></script>
 <script src="js/camera.js?v=20260908"></script>
-<script src="js/gauge.js?v=20260908"></script>
+<script src="js/gauge.js?v=lang1"></script>
 <script src="js/inspect.js?v=20260908"></script>
-<script src="js/edu.js?v=20260908"></script>
-<script src="js/practice.js?v=20260908"></script>
-<script src="js/workday.js?v=20260908"></script>
-<script src="js/rush.js?v=20260908"></script>
+<script src="js/edu.js?v=lang1"></script>
+<script src="js/practice.js?v=lang1"></script>
+<script src="js/workday.js?v=lang1"></script>
+<script src="js/rush.js?v=lang1"></script>
 <script src="js/drive.js?v=20260908"></script>
 <script src="js/audio.js?v=20260908"></script>
-<script src="js/charge.js?v=20260908"></script>
-<script src="js/store.js?v=20260908"></script>
-<script src="js/ui.js?v=localized-title"></script>
+<script src="js/charge.js?v=lang1"></script>
+<script src="js/store.js?v=lang1"></script>
+<script src="js/ui.js?v=lang1"></script>
 <script src="js/intro.js?v=20260908"></script>
-<script src="js/replay.js?v=20260908"></script>
-<script src="js/main.js?v=localized-title"></script>
+<script src="js/replay.js?v=lang1"></script>
+<script src="js/main.js?v=lang1"></script>
 </body>
 </html>

@@ -22,7 +22,7 @@ function paintLabel(L, text, hot){
   g.fillStyle = hot ? '#FFFFFF' : '#1D2733';
   g.font = 'bold 27px ui-monospace, "Roboto Mono", monospace';
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(text, 128, 34);
+  g.fillText(GameLocale.text(text), 128, 34, 236);
   L.tex.needsUpdate = true;
 }
 function initLabels(){

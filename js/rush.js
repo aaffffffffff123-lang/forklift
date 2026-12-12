@@ -64,7 +64,7 @@ function rushLoad(){
 function rushSave(){
   const el = document.getElementById('rushName');
   const name = (el && el.value || '').trim();
-  if(!name){ if(el){ el.focus(); el.placeholder = '이름을 입력하세요'; } return; }
+  if(!name){ if(el){ el.focus(); GameLocale.setAttr(el, 'placeholder', '이름을 입력하세요'); } return; }
   G.playerName = name;
   const d = new Date();
   const date = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');

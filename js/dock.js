@@ -126,12 +126,18 @@ function makeSign(text, y, x, z){
   const cv = document.createElement('canvas');
   cv.width = 256; cv.height = 64;
   const cg = cv.getContext('2d');
-  cg.fillStyle = '#F2B705'; cg.strokeStyle = '#8B6E06'; cg.lineWidth = 4;
-  cg.beginPath(); cg.rect(3,3,250,58); cg.fill(); cg.stroke();
-  cg.fillStyle = '#1D2733'; cg.font = 'bold 30px Pretendard, sans-serif';
-  cg.textAlign = 'center'; cg.textBaseline = 'middle';
-  cg.fillText(text, 128, 34);
   const tx = new THREE.CanvasTexture(cv);
+  const paint = () => {
+    cg.clearRect(0, 0, cv.width, cv.height);
+    cg.fillStyle = '#F2B705'; cg.strokeStyle = '#8B6E06'; cg.lineWidth = 4;
+    cg.beginPath(); cg.rect(3, 3, 250, 58); cg.fill(); cg.stroke();
+    cg.fillStyle = '#1D2733'; cg.font = 'bold 30px Pretendard, sans-serif';
+    cg.textAlign = 'center'; cg.textBaseline = 'middle';
+    cg.fillText(GameLocale.text(text), 128, 34, 235);
+    tx.needsUpdate = true;
+  };
+  paint();
+  window.addEventListener('game-language-change', paint);
   tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:tx, transparent:true, depthTest:false }));
   s.scale.set(4.2, 1.05, 1); s.position.set(x, y, z); s.renderOrder = 5;

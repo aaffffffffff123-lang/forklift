@@ -21,11 +21,10 @@ function updateChargePanel(){
   document.getElementById('roam').style.display =
     (G.mode === 'roam' && !show) ? 'block' : 'none';
   if(!show){ el.style.display = 'none'; return; }
-  document.getElementById('taskEyebrow').textContent = '충전';
+  GameLocale.setText(document.getElementById('taskEyebrow'), '충전');
   el.style.display = 'block';
   const cs = chargeChecks();
-  document.getElementById('chargeChk').innerHTML =
-    cs.map(c=> '<li class="' + (c.ok?'':'no') + '">' + c.t + '</li>').join('');
+  GameLocale.setHTML(document.getElementById('chargeChk'), cs.map(c=> '<li class="' + (c.ok?'':'no') + '">' + c.t + '</li>').join(''));
   document.getElementById('chargeStart').disabled = !cs.every(c=>c.ok);
 }
 
@@ -125,7 +124,7 @@ function tickCharge(dt){
   CH.pct = Math.min(100, CH.pct + 9*dt);
   const bar = document.getElementById('chgBar'), pct = document.getElementById('chgPct');
   if(bar) bar.style.width = CH.pct.toFixed(0) + '%';
-  if(pct) pct.textContent = '잔량 ' + CH.pct.toFixed(0) + '%';
+  if(pct) GameLocale.setText(pct, '잔량 ' + CH.pct.toFixed(0) + '%');
   if(CH.pct >= 100 && !CH.charged){
     CH.charged = true;
     blip(880, 0.16, 'sine', 0.06);

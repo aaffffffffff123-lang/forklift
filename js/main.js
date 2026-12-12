@@ -90,6 +90,11 @@ function init(){
   camera.userData.z = G.zoom;
 
   clock = new THREE.Clock();
+  document.getElementById('toolbarLanguage').innerHTML = GameLocale.picker();
+  window.addEventListener('game-language-change', () => {
+    for (const label of labelPool) label.id = null;
+    drawCourseMap();
+  });
   buildWorld();
   initDriver();
   setupPallets();
@@ -131,7 +136,7 @@ function init(){
   });
   bindReplay();
   refreshCerts();
-  showTask('준비', forkliftTitle.text, '');
+  showTask('준비', '지게차 연수원', '');
   showSheet(menuSheet());
 
   updateLabels();
