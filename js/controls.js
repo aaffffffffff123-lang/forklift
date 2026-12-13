@@ -111,6 +111,10 @@ function bindControls(){
   // 손을 대고 있는 동안만 조작반이 진해진다
   let liveT = null;
   window.addEventListener('pointerdown', e=>{
+    // 주행 화면과 조작반은 드래그를 위해 기본 포커스 이동을 막는다.
+    if(document.activeElement?.matches('select[data-game-language]') && e.target.closest?.('#scene, .ctl')){
+      document.activeElement.blur();
+    }
     const c = e.target.closest && e.target.closest('.ctl, #task, #zoom');
     if(!c) return;
     c.classList.add('live');
@@ -225,23 +229,32 @@ function bindControls(){
   document.addEventListener('dblclick', e=> e.preventDefault());
 
   const block = ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '];
+  const formFields = 'input, select, textarea';
+  const releaseKeyboard = ()=>{
+    if(keys.h) setHorn(false);
+    for(const k in keys) keys[k] = false;
+  };
+  document.addEventListener('focusin', e=>{
+    if(e.target.matches?.(formFields)) releaseKeyboard();
+  });
   window.addEventListener('keydown', e=>{
-    if(e.target?.matches('input, select, textarea')) return;
+    if(e.target.matches?.(formFields)) return;
     if(e.key === 'Escape'){ if(G.mode !== 'menu'){ if(history.state && history.state.sim) history.back(); else backToMenu(); } return; }
     if(block.indexOf(e.key) >= 0) e.preventDefault();
+    if(e.repeat) return;
     const k = e.key.toLowerCase();
-    if(!e.repeat && k === ' ') setPedal(!G.pedal);
-    if(!e.repeat && k === 'h') setHorn(true);
-    if(!e.repeat && k === 'l') startWrap();
+    if(k === ' ') setPedal(!G.pedal);
+    if(k === 'h') setHorn(true);
+    if(k === 'l') startWrap();
     keys[k] = true;
   });
   window.addEventListener('keyup', e=>{
-    if(e.target?.matches('input, select, textarea')) return;
     const k = e.key.toLowerCase();
+    if(!keys[k]) return;
     if(k === 'h') setHorn(false);
     keys[k] = false;
   });
-  window.addEventListener('blur', ()=>{ for(const k in keys) keys[k] = false; setHorn(false); });
+  window.addEventListener('blur', releaseKeyboard);
 }
 
 function readControls(dt){
