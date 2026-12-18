@@ -37,8 +37,8 @@ function effView(){
   return G.view;
 }
 
-const _eye = new THREE.Vector3(), _look = new THREE.Vector3();
-const _up = new THREE.Vector3(0, 1, 0);
+const _eye = window.THREE && new THREE.Vector3(), _look = window.THREE && new THREE.Vector3();
+const _up = window.THREE && new THREE.Vector3(0, 1, 0);
 function updateCamera(dt){
   const v = effView();
   const z = camera.userData.z;

@@ -136,7 +136,7 @@ function replayTick(dt){
 }
 
 /* ── 카메라 ── */
-const _rpEye = new THREE.Vector3(), _rpLook = new THREE.Vector3();
+const _rpEye = window.THREE && new THREE.Vector3(), _rpLook = window.THREE && new THREE.Vector3();
 function replayCamera(dt){
   const v = RP.view;
   if(v === 'cab' || v === 'fork'){

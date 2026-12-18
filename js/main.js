@@ -75,8 +75,32 @@ function loop(){
   renderer.render(scene, camera);
 }
 
+function showBootFailure(title, detail){
+  const boot = document.getElementById('boot');
+  boot.classList.add('failed');
+  document.getElementById('hud').inert = true;
+  const box = boot.querySelector('.bootbox');
+  box.setAttribute('role','alert');
+  GameLocale.setHTML(box, `<strong>${title}</strong>${detail}
+    <div class="actions">
+      <button type="button" class="btn primary">다시 시도</button>
+      <a class="btn" href="https://aaffffffffff123-lang.github.io/arcade/" target="_top">오락실로</a>
+    </div>`);
+  box.querySelector('button').onclick = () => location.reload();
+}
+
 function init(){
-  renderer = new THREE.WebGLRenderer({canvas:document.getElementById('scene'), antialias:true});
+  if(!window.THREE){
+    showBootFailure('게임을 불러오지 못했어요.', '인터넷 연결을 확인하고 다시 시도해 주세요.');
+    return;
+  }
+  try {
+    renderer = new THREE.WebGLRenderer({canvas:document.getElementById('scene'), antialias:true});
+  } catch (e) {
+    console.warn('WebGL', e);
+    showBootFailure('3D 화면을 시작할 수 없어요.', 'WebGL을 지원하는 브라우저에서 다시 열어 주세요.');
+    return;
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;

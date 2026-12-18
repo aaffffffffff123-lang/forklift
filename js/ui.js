@@ -250,7 +250,7 @@ function bindSheet(){
 /* ============================================================
    HUD
    ============================================================ */
-const _gv = new THREE.Vector3();
+const _gv = window.THREE && new THREE.Vector3();
 function updateGuide(){
   const el = document.getElementById('guide');
   let p = null;
