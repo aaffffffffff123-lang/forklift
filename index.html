@@ -437,6 +437,14 @@ if (!window.CSS || !CSS.supports || !CSS.supports('touch-action', 'pan-x pan-y')
     #rp .rpBtns button.pri{font-size:13px;}
     #rp .rpBtns button[data-rp="back"], #rp .rpBtns button[data-rp="fwd"]{display:none;}
   }
+@supports not (inset: 0) {
+  #hud, #boot, #overlay {
+    top: 0; right: 0; bottom: 0; left: 0;
+  }
+  body.touch .lever .slot::after, body.touch .thr .slot::after, body.touch #horn::after {
+    top: -12px; right: -12px; bottom: -12px; left: -12px;
+  }
+}
 </style>
 <style>select[data-game-language]{font:600 13px system-ui;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 7px;max-width:9em}.brand select[data-game-language]{margin-top:6px}#zoomItems select[data-game-language]{align-self:center}</style>
 </head>
