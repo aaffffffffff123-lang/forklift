@@ -95,7 +95,7 @@ function init(){
     return;
   }
   try {
-    renderer = new THREE.WebGLRenderer({canvas:document.getElementById('scene'), antialias:true});
+    renderer = new THREE.WebGLRenderer({canvas:document.getElementById('scene'), antialias:true}); fitNearPlane(renderer);
   } catch (e) {
     console.warn('WebGL', e);
     showBootFailure('3D 화면을 시작할 수 없어요.', 'WebGL을 지원하는 브라우저에서 다시 열어 주세요.');
