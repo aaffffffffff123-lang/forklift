@@ -29,14 +29,6 @@ function exploreRate(){
   return n / INDOOR_CELLS.length;
 }
 
-function pickGoal(){
-  const pool = slots.filter(s=> s.y === 0 && !s.practice).concat(zones);
-  for(let i=0;i<40;i++){
-    const c = pool[Math.floor(Math.random()*pool.length)];
-    if(c && Math.hypot(c.x - truck.x, c.z - truck.z) > 22) return c;
-  }
-  return pool[0];
-}
 function updateGoal(){
   if(G.mode !== 'roam') return;
   if(!G.goal) G.goal = pickGoal();
@@ -177,3 +169,12 @@ function updateRoamPanel(dt){
     : '');
 }
 
+/* 난수를 쓰는 함수는 맨 뒤에 둔다. 까닭은 drive.js 에 적어 두었다 */
+function pickGoal(){
+  const pool = slots.filter(s=> s.y === 0 && !s.practice).concat(zones);
+  for(let i=0;i<40;i++){
+    const c = pool[Math.floor(Math.random()*pool.length)];
+    if(c && Math.hypot(c.x - truck.x, c.z - truck.z) > 22) return c;
+  }
+  return pool[0];
+}
