@@ -83,8 +83,17 @@ function initAudio(){
 }
 function resumeAudio(){
   initAudio();
-  if(SND.ctx && SND.ctx.state === 'suspended') SND.ctx.resume();
+  if(SND.ctx && SND.ctx.state !== 'running') SND.ctx.resume();
 }
+/* 앱을 내리거나 다른 탭으로 가면 소리를 멈춘다.
+   화면이 안 그려지는 동안에는 엔진·환경음 크기가 마지막 값에 멈춘 채 계속 나기 때문이다. */
+function audioAway(){
+  if(!SND.ctx) return;
+  if(document.hidden) SND.ctx.suspend(); else SND.ctx.resume();
+}
+document.addEventListener('visibilitychange', audioAway);
+window.addEventListener('pagehide', ()=>{ if(SND.ctx) SND.ctx.suspend(); });
+window.addEventListener('pageshow', audioAway);
 function blip(freq, dur, type, vol){
   if(!SND.ctx || !SND.on) return;
   const t = SND.ctx.currentTime;
