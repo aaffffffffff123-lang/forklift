@@ -7,7 +7,9 @@ function showTask(eyebrow, title, desc){
   GameLocale.setHTML(document.getElementById('taskDesc'), desc || '');
 }
 function showSheet(html, corner){
-  GameLocale.setHTML(document.getElementById('sheet'), html);
+  const sheet = document.getElementById('sheet');
+  sheet.classList.toggle('menu', html.startsWith('<div class="menuCols">'));
+  GameLocale.setHTML(sheet, html);
   const ov = document.getElementById('overlay');
   ov.classList.remove('hide');
   ov.classList.toggle('corner', !!corner);
@@ -43,7 +45,7 @@ const BRAND =
   '<div class="sub2">리치트럭 · 좁은 통로형</div>' + GameLocale.picker() + '</div></div>';
 
 function menuSheet(){
-  return BRAND +
+  return '<div class="menuCols"><div>' + BRAND +
     '<div class="namebox">' +
       '<input id="menuName" type="text" maxlength="12" placeholder="이름 (선택)" value="' + esc(G.playerName) + '">' +
       '<div class="hint">이름을 넣으면 기록과 이어하기가 따로 저장됩니다. 비워도 바로 시작됩니다.</div>' +
@@ -51,7 +53,7 @@ function menuSheet(){
     '<li data-locale-sentence="menuTools">오른쪽 위 <b>⋯</b> 를 누르면 확대·축소, 시점, 조작반 크기, 전체 화면 버튼이 나옵니다</li>' +
     '<li data-locale-sentence="menuView"><b>시점</b> 은 운전석 · 쿼터뷰 · 지겟발 · 자동 넷입니다. 자동은 팔레트가 가까워지면 위에서 내려다보게 바뀝니다</li>' +
     '<li data-locale-sentence="menuModes">조작은 <b>교육</b>에서 하나씩 배웁니다. <b>근무</b>는 일차가 올라갈수록 어려워집니다</li>' +
-    '</ul><div class="row">' +
+    '</ul></div><div><div class="row">' +
     '<button class="btn primary" id="btnEdu">교육</button>' +
     '<button class="btn" id="btnWork">근무</button>' +
     '<button class="btn" id="btnPrac">연습장</button>' +
@@ -60,7 +62,7 @@ function menuSheet(){
     '<button class="btn" id="btnRoam">배회</button>' +
     '<button class="btn" id="btnDrive">드라이브</button>' +
     '<button class="btn" id="btnCert">기록</button>' +
-    '</div>';
+    '</div></div></div>';
 }
 function speedSheet(){
   return '<h1>속도전</h1><ul>' +

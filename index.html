@@ -1032,6 +1032,7 @@ if (!window.CSS || !CSS.supports || !CSS.supports('touch-action', 'pan-x pan-y')
   .sheet ul{margin:0 0 18px;padding-left:18px;font-size:13px;color:var(--ink-2);line-height:1.75;}
   .sheet ul b{color:var(--ink);}
   .sheet .row{display:flex;gap:10px;flex-wrap:wrap;}
+  .sheet .row + .row{margin-top:10px;}
   .btn{flex:1;min-width:150px;padding:13px 16px;border-radius:10px;border:1px solid var(--line);
     background:#E7EDF3;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit;}
   .btn.primary{background:var(--safety);border-color:#D8A104;}
@@ -1055,6 +1056,7 @@ if (!window.CSS || !CSS.supports || !CSS.supports('touch-action', 'pan-x pan-y')
   .brand svg{width:112px;height:auto;flex:none;}
   .brand .top{font-size:11.5px;font-weight:800;letter-spacing:.09em;color:var(--ink-2);}
   .brand h1{font-size:28px;margin:3px 0 0;letter-spacing:-.02em;}
+  html:lang(ja) .brand h1{font-size:23px;word-break:keep-all;}   /* フォークリフト 가 중간에서 끊기지 않게 */
   .brand .sub2{font-size:12.5px;color:var(--ink-2);margin-top:4px;font-weight:700;}
   .discList{margin:0 0 18px;padding:0;list-style:none;font-size:13px;}
   .discList li{padding:7px 0;border-bottom:1px solid var(--line);color:var(--ink-2);font-weight:700;}
@@ -1130,6 +1132,19 @@ if (!window.CSS || !CSS.supports || !CSS.supports('touch-action', 'pan-x pan-y')
   body.touch #rp .rpBtns button{height:44px;font-size:14px;}
   body.portrait #rp .rpBtns button{min-width:38px;padding:0 8px;}
   /* 가로로 눕힌 폰 — 세로가 짧다. 바를 한 줄로 눌러 화면을 남긴다 */
+  /* 폰을 눕히면 이름과 설명은 왼쪽, 고르는 단추는 오른쪽에 둔다. 밀지 않아도 단추가 다 보이게 */
+  @media (max-height:480px) and (orientation:landscape){
+    .sheet.menu{width:min(calc(96vw - env(safe-area-inset-left) - env(safe-area-inset-right)),800px);padding:14px 18px;}
+    .menuCols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;}
+    .menuCols .brand{margin-bottom:8px;gap:12px;}
+    .menuCols .brand svg{width:76px;}
+    .menuCols .brand h1{font-size:23px;margin-top:0;}
+    .menuCols .namebox{margin-bottom:8px;}
+    .menuCols .namebox input{padding:8px 12px;}
+    .menuCols .namebox .hint{font-size:11px;margin-top:4px;}
+    .menuCols ul{margin:0;font-size:12px;line-height:1.5;}
+    .menuCols .btn{min-width:calc(50% - 5px);padding:13px 8px;}
+  }
   @media (max-height:480px){
     #rp{padding:5px 10px 5px;border-top-width:3px;}
     #rp .rpTop{margin-bottom:0;}
@@ -1155,7 +1170,7 @@ if (!window.CSS || !CSS.supports || !CSS.supports('touch-action', 'pan-x pan-y')
 </head>
 <body>
 <div id="boot"><div class="bootbox"><span id="bootTitle">지게차 연수원</span> · 불러오는 중</div></div>
-<script src="js/game-i18n.js?v=2"></script>
+<script src="js/game-i18n.js?v=3"></script>
 <canvas id="scene"></canvas>
 
 <div id="hud">
@@ -1336,7 +1351,7 @@ if (!window.CSS || !CSS.supports || !CSS.supports('touch-action', 'pan-x pan-y')
 <script src="js/audio.js?v=20261228"></script>
 <script src="js/charge.js?v=lang1"></script>
 <script src="js/store.js?v=lang1"></script>
-<script src="js/ui.js?v=lang2"></script>
+<script src="js/ui.js?v=20261229"></script>
 <script src="js/intro.js?v=20260908"></script>
 <script src="js/replay.js?v=lang2"></script>
 <script src="js/main.js?v=lang2-near"></script>
